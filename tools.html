@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ツール集｜化学計算・実験プロトコル・TOEIC単語</title>
-<meta name="description" content="モル質量・希釈・pH・収率・緩衝液・当量表・抽出・カラムなど16ツールを1ページで。研究室で毎日使える実用ツール集。">
+<meta name="description" content="モル質量・希釈・pH・収率・緩衝液・当量表・抽出・カラムなど20ツールを1ページで。研究室で毎日使える実用ツール集。">
 <meta property="og:title" content="ツール集｜化学計算・実験プロトコル・TOEIC単語">
-<meta property="og:description" content="モル質量・希釈・pH・収率・緩衝液・当量表・抽出・カラムなど16ツールを1ページで。研究室で毎日使える実用ツール集。">
+<meta property="og:description" content="モル質量・希釈・pH・収率・緩衝液・当量表・抽出・カラムなど20ツールを1ページで。研究室で毎日使える実用ツール集。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tikuwasaurusu.github.io/chem-simulators/tools.html">
 <style>
@@ -183,6 +183,24 @@
     .cols3{grid-template-columns:1fr 1fr}
     .with-unit select{flex:0 0 38%}
   }
+
+  /* ===== TOEIC tools ===== */
+  .word-list{max-height:520px;overflow:auto;border:1px solid var(--border);border-radius:12px;margin-top:12px}
+  .word-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:12px;border-bottom:1px solid var(--border);background:#0b1220}
+  .word-row:last-child{border-bottom:none}
+  .word-row.learned{opacity:.55}
+  .word-row input[type=checkbox]{width:22px;height:22px;margin-top:3px;accent-color:var(--accent)}
+  .word-main{font-weight:700;font-size:1.05rem}
+  .word-pos{color:var(--accent2);font-size:.82rem;margin-left:6px}
+  .word-mean{color:var(--text)}
+  .word-ex{color:var(--muted);font-size:.9rem;margin-top:2px}
+  .speak-btn{min-height:44px;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
+  .progress-wrap{height:10px;background:#0b1220;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-top:8px}
+  .progress-wrap .bar{height:100%}
+  .q-sentence{font-size:1.18rem;font-weight:600;margin:16px 0 4px;line-height:1.6}
+  .q-cat{color:var(--accent2);font-size:.85rem;font-weight:700}
+  .feedback{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:#0b1220}
+  @media(max-width:700px){.word-list{max-height:46vh}.word-row{padding:10px}}
   @media print{
     body{background:#fff;color:#111;font-size:12pt}
     main{max-width:none;padding:0}
@@ -558,18 +576,50 @@
     <div class="tool" id="toeic-quiz">
       <span class="tag">公開中 v0.1</span>
       <h2>単語クイズ（500点への単語帳）</h2>
-      <p class="sub" id="quizStatus">全24語から10問出題します。</p>
+      <p class="sub" id="quizStatus">単語帳の語から10問出題します。</p>
       <div id="quizArea"></div>
       <div class="buttons">
         <button class="act primary" type="button" id="quizStart">クイズ開始</button>
       </div>
       <p class="hint">単語と訳義は一般的な頻出語の範囲で、問題は自作です。TOEICはETSの登録商標で、このページは公式・公認のものではありません。</p>
     </div>
-    <div class="grid" aria-label="準備中のTOEICツール">
-      <div class="card" id="toeic-words"><span class="tag soon">準備中</span><h3>単語1,000語</h3><p>自作例文付き。間違えた語の復習キュー付き。</p></div>
-      <div class="card" id="toeic-part5"><span class="tag soon">準備中</span><h3>Part5形式の問題</h3><p>自作300問。品詞・時制・前置詞・接続詞・語彙の分野別。</p></div>
-      <div class="card" id="toeic-listening"><span class="tag soon">準備中</span><h3>聞き取り問題</h3><p>ブラウザ内蔵の音声合成で読み上げる短文聞き取り100問。</p></div>
-      <div class="card" id="toeic-daily"><span class="tag soon">準備中</span><h3>今日の10問</h3><p>復習キュー優先＋新規で、1日5分の型にする。</p></div>
+    <div class="tool" id="toeic-words">
+      <span class="tag">単語帳</span>
+      <h2>単語帳（500点への単語帳）</h2>
+      <p class="sub" id="wordsStatus">読み込み中…</p>
+      <div class="progress-wrap" aria-hidden="true"><div class="bar" id="wordsBar" style="width:0%"></div></div>
+      <div class="cols">
+        <div class="row"><label for="wordsSearch">単語・意味で検索</label><input id="wordsSearch" type="text" placeholder="例: confirm、確認" autocomplete="off"></div>
+        <div class="row"><label for="wordsFilter">表示</label><select id="wordsFilter"><option value="all">すべて</option><option value="unlearned">覚えていない</option><option value="learned">覚えた</option></select></div>
+      </div>
+      <div class="word-list" id="wordsList"></div>
+      <p class="hint">現在<span id="wordsCount">-</span>語収録（目標1,000語へ段階的に追加中）。「覚えた」チェックはこの端末のブラウザに保存されます。単語と訳義は一般的な頻出語の範囲で、例文は自作です。TOEICはETSの登録商標で、このページは公式・公認のものではありません。</p>
+    </div>
+    <div class="tool" id="toeic-part5">
+      <span class="tag">Part5形式</span>
+      <h2>Part5形式の問題</h2>
+      <p class="sub" id="part5Status">自作50問から10問出題します。分野を選んで開始してください。</p>
+      <div class="row"><label for="part5Cat">分野</label><select id="part5Cat"><option value="all">すべて</option><option value="品詞">品詞</option><option value="時制">時制</option><option value="前置詞">前置詞</option><option value="接続詞">接続詞</option><option value="語彙">語彙</option></select></div>
+      <div id="part5Area"></div>
+      <div class="buttons"><button class="act primary" type="button" id="part5Start">開始（10問）</button></div>
+      <p class="hint">問題文・選択肢・解説はすべて自作です。TOEICはETSの登録商標で、このページは公式・公認のものではありません。</p>
+    </div>
+    <div class="tool" id="toeic-listening">
+      <span class="tag">リスニング</span>
+      <h2>聞き取り問題</h2>
+      <p class="sub" id="listenStatus">自作20問から10問出題します。音声を聞いて答えてください。</p>
+      <div class="row"><label for="listenRate">読み上げ速度</label><select id="listenRate"><option value="0.8">0.8倍（ゆっくり）</option><option value="1" selected>1.0倍</option><option value="1.2">1.2倍（速い）</option></select></div>
+      <div id="listenArea"></div>
+      <div class="buttons"><button class="act primary" type="button" id="listenStart">開始（10問）</button></div>
+      <p class="hint">ブラウザ内蔵の音声合成（speechSynthesis）で読み上げます。声質は端末により異なり、本番音声より聞き取りやすい場合があります。スクリプトは回答後に表示します。問題は自作で、このページは公式・公認のものではありません。</p>
+    </div>
+    <div class="tool" id="toeic-daily">
+      <span class="tag">今日の10問</span>
+      <h2>今日の10問</h2>
+      <p class="sub" id="dailyStatus">単語5問＋Part5形式5問。日付で問題が決まります。</p>
+      <div id="dailyArea"></div>
+      <div class="buttons"><button class="act primary" type="button" id="dailyStart">今日の10問を開始</button></div>
+      <p class="hint">結果と連続日数はこの端末のブラウザに保存されます。問題は自作で、このページは公式・公認のものではありません。</p>
     </div>
   </section>
 
@@ -582,7 +632,7 @@
   </section>
 
   <nav class="sim-nav">シミュレーター:<a href="./radical-polymerization.html">ラジカル重合</a><a href="./crystallization.html">結晶化</a><a href="./emulsion.html">乳化</a><a href="./diffusion.html">分子運動と拡散</a><a href="./osmosis.html">浸透圧</a><a href="./index.html">一覧へ戻る</a></nav>
-  <footer><span class="mascot-slot"><img src="data:image/png;base64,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" alt="" width="28" style="vertical-align:-8px;margin-right:6px"></span>理系のムダヅ貝｜ツール集 v0.3</footer>
+  <footer><span class="mascot-slot"><img src="data:image/png;base64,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" alt="" width="28" style="vertical-align:-8px;margin-right:6px"></span>理系のムダヅ貝｜ツール集 v0.4</footer>
   <nav class="mobile-catbar no-print" aria-label="カテゴリ選択（スマホ）">
     <button type="button" data-catpanel="panel-chem" aria-current="true">化学計算</button>
     <button type="button" data-catpanel="panel-protocol" aria-current="false">実験</button>
@@ -871,17 +921,487 @@ function columnCalc(o){
           polarFirst: polarAt(0), polarMid: polarAt(Math.floor(fractions / 2)),
           polarLast: polarAt(Math.floor(fractions) - 1)};
 }
-/* 単語クイズ（自作の頻出語24語） */
-const WORDS = [
-  ["available","利用できる","adj."],["require","必要とする","v."],["provide","提供する","v."],
-  ["approximately","およそ","adv."],["participate","参加する","v."],["determine","決定する","v."],
-  ["increase","増加する","v."],["employee","従業員","n."],["schedule","予定・日程","n."],
-  ["confirm","確認する","v."],["receive","受け取る","v."],["deliver","配達する","v."],
-  ["purchase","購入する","v."],["equipment","設備・機器","n."],["department","部門","n."],
-  ["experience","経験","n."],["information","情報","n."],["opportunity","機会","n."],
-  ["recently","最近","adv."],["include","含む","v."],["additional","追加の","adj."],
-  ["efficient","効率的な","adj."],["responsible","責任がある","adj."],["immediately","すぐに","adv."]
-];
+/* TOEIC単語帳・問題データ（すべて自作。単語と訳義は一般的な頻出語の範囲） */
+const WORDS = `available|利用できる|adj.|The meeting room is available this afternoon.
+require|必要とする|v.|This job requires basic computer skills.
+provide|提供する|v.|We provide free training for new staff.
+approximately|およそ|adv.|The trip takes approximately two hours.
+participate|参加する|v.|All employees can participate in the workshop.
+determine|決定する|v.|We will determine the price next week.
+increase|増加する|v.|Sales increased last month.
+employee|従業員|n.|Each employee receives a new ID card.
+schedule|予定・日程|n.|Please check the schedule before you leave.
+confirm|確認する|v.|Please confirm your reservation by email.
+receive|受け取る|v.|You will receive the documents tomorrow.
+deliver|配達する|v.|The package will be delivered on Friday.
+purchase|購入する|v.|Customers can purchase tickets online.
+equipment|設備・機器|n.|The laboratory equipment is very expensive.
+department|部門|n.|She works in the sales department.
+experience|経験|n.|He has five years of teaching experience.
+information|情報|n.|For more information, visit our website.
+opportunity|機会|n.|This is a good opportunity to learn English.
+recently|最近|adv.|We recently moved to a new office.
+include|含む|v.|The price includes breakfast.
+additional|追加の|adj.|We need additional time to finish the report.
+efficient|効率的な|adj.|This system is more efficient than the old one.
+responsible|責任がある|adj.|She is responsible for the project.
+immediately|すぐに|adv.|Please reply immediately.
+apply|申し込む|v.|You can apply for the position online.
+application|申込書|n.|Please submit your application by Monday.
+appointment|予約・約束|n.|I have an appointment at three o'clock.
+approve|承認する|v.|The manager approved the plan.
+arrange|手配する|v.|We arranged a meeting for next Tuesday.
+attend|出席する|v.|About fifty people attended the seminar.
+attention|注意|n.|Thank you for your attention.
+vacancy|空き・空室|n.|The hotel has a vacancy tonight.
+benefit|利益・特典|n.|Health insurance is an important benefit.
+branch|支店|n.|Our company opened a new branch in Osaka.
+budget|予算|n.|The budget for this project is limited.
+cancel|取り消す|v.|The flight was canceled because of snow.
+candidate|候補者|n.|Three candidates applied for the job.
+charge|料金|n.|There is no charge for delivery.
+client|顧客|n.|We met an important client yesterday.
+colleague|同僚|n.|My colleague helped me with the report.
+complete|完了する|v.|Please complete the form today.
+concern|懸念|n.|Safety is our main concern.
+condition|状態・条件|n.|The machine is in good condition.
+conference|会議|n.|The conference starts at nine.
+consider|検討する|v.|We are considering a new design.
+contact|連絡する|v.|Please contact us if you have questions.
+contract|契約|n.|Please read the contract carefully.
+convenient|便利な|adj.|This station is convenient for shopping.
+customer|客|n.|The customer asked for a refund.
+deadline|締め切り|n.|The deadline is next Friday.
+decrease|減少する|v.|Costs decreased this year.
+delay|遅延|n.|There was a delay due to traffic.
+department store|百貨店|n.|The department store opens at ten.
+describe|説明する・描写する|v.|Please describe the problem in detail.
+design|設計する|v.|She designed a new logo.
+detail|詳細|n.|Please check the details of the order.
+develop|開発する|v.|We developed a new application.
+device|装置|n.|This device measures temperature.
+discount|割引|n.|Members receive a ten percent discount.
+discuss|話し合う|v.|We discussed the schedule yesterday.
+document|書類|n.|Please attach the document to your email.
+effort|努力|n.|Thank you for your effort.
+encourage|奨励する|v.|We encourage students to ask questions.
+ensure|確実にする|v.|Please ensure that the door is locked.
+environment|環境|n.|We must protect the environment.
+estimate|見積もる|v.|We estimated the cost at one million yen.
+event|行事|n.|The event will be held in June.
+excellent|素晴らしい|adj.|She gave an excellent presentation.
+exchange|交換する|v.|Can I exchange this shirt for a larger one?
+expect|期待する|v.|We expect sales to grow.
+expense|費用|n.|Travel expenses will be paid by the company.
+explain|説明する|v.|Please explain how to use this machine.
+facility|施設|n.|The facility has a large parking area.
+feature|特徴|n.|This phone has many useful features.
+fee|手数料・料金|n.|The membership fee is five thousand yen.
+finally|ついに|adv.|We finally finished the project.
+financial|財務の|adj.|The financial report is ready.
+forward|転送する|v.|Please forward this email to your team.
+frequently|頻繁に|adv.|He frequently visits our office.
+goal|目標|n.|Our goal is to reduce costs.
+guarantee|保証する|v.|We guarantee the quality of our products.
+handle|扱う|v.|She handles customer complaints.
+improve|改善する|v.|We want to improve our service.
+inform|知らせる|v.|Please inform us of any changes.
+instruction|指示・説明書|n.|Please follow the instructions carefully.
+introduce|紹介する|v.|Let me introduce our new manager.
+investigate|調査する|v.|We are investigating the cause of the problem.
+issue|問題・発行する|n.|This is an important issue.
+join|参加する・加わる|v.|He joined the company last year.
+keep|保つ|v.|Please keep this document in a safe place.
+latest|最新の|adj.|This is the latest model.
+location|場所|n.|The office is in a convenient location.
+maintain|維持する|v.|We maintain our machines regularly.
+manage|管理する|v.|She manages a team of ten people.
+manufacturer|製造業者|n.|The manufacturer offers a one-year warranty.
+meeting|会議|n.|The meeting will start soon.
+mention|言及する|v.|He mentioned the new policy.
+necessary|必要な|adj.|It is necessary to book in advance.
+notice|通知・気づく|n.|We received a notice from the city.
+offer|提供する・申し出|v.|We offer free delivery on large orders.
+office|事務所|n.|Our office is near the station.
+operate|操作する・運営する|v.|Only trained staff can operate this machine.
+order|注文|n.|Your order will arrive tomorrow.
+organize|整理する・企画する|v.|She organized the company event.
+original|元の・独創的な|adj.|Please return the original document.
+package|小包|n.|The package arrived this morning.
+patient|患者・忍耐強い|n.|The patient is waiting in the lobby.
+payment|支払い|n.|Payment is due within thirty days.
+perform|実行する|v.|The team performed well this year.
+period|期間|n.|The training period is three months.
+permit|許可する|v.|Smoking is not permitted here.
+policy|方針|n.|Our policy is to reply within one day.
+position|職位・位置|n.|She applied for a teaching position.
+possible|可能な|adj.|Is it possible to change the date?
+prepare|準備する|v.|Please prepare the materials in advance.
+present|提示する・現在の|v.|He presented the results to the team.
+prevent|防ぐ|v.|Regular checks prevent accidents.
+previous|前の|adj.|Please see the previous email.
+price|価格|n.|The price includes tax.
+procedure|手順|n.|Please follow the safety procedure.
+produce|生産する|v.|This factory produces car parts.
+product|製品|n.|Our new product will be released in May.
+program|計画・番組|n.|The training program starts next week.
+project|計画・事業|n.|The project will take six months.
+promote|促進する・昇進させる|v.|We promote our products online.
+property|財産・不動産|n.|The company owns this property.
+proposal|提案|n.|We submitted a proposal yesterday.
+protect|守る|v.|Wear gloves to protect your hands.
+quality|品質|n.|Quality is more important than quantity.
+quantity|量|n.|Please check the quantity of each item.
+recent|最近の|adj.|Recent sales have been strong.
+recommend|推薦する|v.|I recommend this restaurant.
+reduce|減らす|v.|We reduced the price by ten percent.
+refund|返金|n.|You can get a full refund within a week.
+register|登録する|v.|Please register before the event.
+regular|定期的な|adj.|We hold regular meetings every Monday.
+remain|残る|v.|Only a few tickets remain.
+remind|思い出させる|v.|Please remind me about the meeting.
+remove|取り除く|v.|Please remove your shoes at the entrance.
+rent|賃借りする|v.|We rent an office near the station.
+repair|修理する|v.|The machine will be repaired tomorrow.
+replace|交換する・置き換える|v.|We replaced the old computer.
+report|報告書|n.|Please submit the report by Friday.
+represent|代表する|v.|She represents our company at the fair.
+request|要請する|v.|Customers requested longer opening hours.
+research|研究|n.|He is doing research on new materials.
+reservation|予約|n.|I made a reservation for two people.
+respond|応答する|v.|Please respond by tomorrow.
+result|結果|n.|The result was better than expected.
+review|見直す|v.|Please review the document carefully.
+safety|安全|n.|Safety is our top priority.
+satisfied|満足した|adj.|Customers are satisfied with our service.
+select|選ぶ|v.|Please select one of the following options.
+serve|提供する・仕える|v.|Breakfast is served from seven to nine.
+service|サービス|n.|Our service is available twenty-four hours a day.
+several|いくつかの|adj.|Several people asked the same question.
+share|共有する|v.|Please share this information with your team.
+sign|署名する|v.|Please sign at the bottom of the page.
+similar|似ている|adj.|This product is similar to the previous model.
+situation|状況|n.|The situation is improving.
+specific|具体的な|adj.|Please give a specific example.
+staff|職員|n.|Our staff will help you.
+submit|提出する|v.|Please submit the form online.
+suggest|提案する|v.|I suggest taking the train.
+support|支援する|v.|We support local businesses.
+survey|調査|n.|We conducted a survey last month.
+system|制度・仕組み|n.|The new system starts next month.
+target|目標|n.|We reached our sales target.
+technology|技術|n.|Technology changes quickly.
+temporary|一時的な|adj.|This is a temporary office.
+total|合計|n.|The total is ten thousand yen.
+tour|見学・旅行|n.|We offer a factory tour every Friday.
+training|研修|n.|New employees receive training.
+transport|輸送する|v.|Goods are transported by truck.
+travel|旅行する|v.|She travels abroad twice a year.
+update|更新する|v.|Please update your contact information.
+useful|役に立つ|adj.|This tool is very useful.
+various|さまざまな|adj.|We offer various payment methods.
+visitor|訪問者|n.|Visitors must sign in at the desk.
+warranty|保証書|n.|The warranty is valid for one year.
+website|ウェブサイト|n.|Please visit our website for details.
+welcome|歓迎する|v.|We welcome new members.
+wonder|不思議に思う|v.|I wonder if the store is open.
+workshop|研修会|n.|The workshop will be held online.
+abroad|海外へ|adv.|He studied abroad for one year.
+accept|受け入れる|v.|We accept credit cards.
+access|利用・接近|n.|Members have access to the library.
+achieve|達成する|v.|We achieved our goal.
+advertise|宣伝する|v.|We advertise our products on social media.
+advice|助言|n.|Thank you for your advice.
+affect|影響を与える|v.|Weather can affect delivery times.
+agree|同意する|v.|I agree with your opinion.
+allow|許可する|v.|We allow employees to work from home.
+announce|発表する|v.|The company announced a new product.
+area|地域・面積|n.|This area is famous for its hot springs.
+arrive|到着する|v.|The train arrives at noon.
+article|記事|n.|I read an article about space.
+assist|手伝う|v.|Our staff will assist you.
+assume|仮定する|v.|We assume that demand will grow.
+online|オンラインの|adj.|Tickets are available online.
+award|賞|n.|She won an award for her design.
+basic|基本的な|adj.|Basic knowledge is enough for this course.
+belong|属する|v.|This book belongs to the library.
+board|取締役会・掲示板|n.|The board approved the budget.
+borrow|借りる|v.|You can borrow books for two weeks.
+brief|短い|adj.|Please give a brief explanation.
+bring|持ってくる|v.|Please bring your ID card.
+building|建物|n.|The building has ten floors.
+busy|忙しい|adj.|The store is busy on weekends.
+careful|注意深い|adj.|Be careful with hot water.
+carry|運ぶ|v.|Please carry the box with both hands.
+central|中心の|adj.|The hotel is in the central part of the city.
+certain|確かな・ある|adj.|Please contact us for certain details.
+choose|選ぶ|v.|Choose the answer that fits best.
+clear|明確な|adj.|Please write in clear language.
+collect|集める|v.|We collect feedback from customers.
+common|共通の・一般的な|adj.|This is a common problem.
+company|会社|n.|Our company was founded in 1990.
+compare|比較する|v.|Compare the two prices before you buy.
+complain|苦情を言う|v.|Customers complained about the noise.
+form|用紙|n.|Please return the completed form.
+concerned|心配した|adj.|We are concerned about safety.
+conduct|実施する|v.|We conducted an experiment.
+continue|続ける|v.|Please continue your work.
+convenience|便利さ|n.|For your convenience, we accept online payment.
+correct|正しい|adj.|Please check that the address is correct.
+cost|費用がかかる|v.|The repair will cost ten thousand yen.
+create|作る|v.|She created a new design.
+current|現在の|adj.|The current price is listed on the website.
+decide|決める|v.|We decided to open a new store.
+delicious|おいしい|adj.|The food at this restaurant is delicious.
+depend|依存する|v.|The price depends on the size.
+direct|直接の|adj.|We offer a direct flight to Seoul.
+direction|方向・指示|n.|Please follow the directions on the map.
+discover|発見する|v.|Scientists discovered a new material.
+display|展示する|v.|The products are displayed near the entrance.
+distance|距離|n.|The distance to the station is one kilometer.
+divide|分ける|v.|Divide the group into three teams.
+during|〜の間|prep.|Please turn off your phone during the meeting.
+early|早い|adj.|Please arrive early for the interview.
+earn|稼ぐ|v.|She earns a good salary.
+easy|簡単な|adj.|This task is easy to complete.
+education|教育|n.|Education is important for everyone.
+effective|効果的な|adj.|This method is effective for learning words.
+either|どちらか一方|pron.|You can choose either plan.
+enough|十分な|adj.|We have enough time.
+enter|入る|v.|Please enter your password.
+entire|全体の|adj.|The entire team attended the meeting.
+especially|特に|adv.|I especially like the design.
+essential|不可欠な|adj.|Water is essential for life.
+examine|調べる|v.|Please examine the sample carefully.
+example|例|n.|For example, this product is very light.
+exhibition|展示会|n.|The exhibition starts tomorrow.
+expand|拡大する|v.|We plan to expand our business.
+expensive|高価な|adj.|This watch is expensive.
+clarify|明確にする|v.|Please clarify how it works.
+express|表現する・急行|v.|Please express your opinion freely.
+factory|工場|n.|The factory employs three hundred people.
+familiar|よく知っている|adj.|I am familiar with this software.
+famous|有名な|adj.|This city is famous for its castle.
+final|最終の|adj.|This is the final version.
+follow|従う・続く|v.|Please follow the instructions.
+foreign|外国の|adj.|We have many foreign customers.
+former|以前の|adj.|He is a former teacher.
+general|一般的な|adj.|Please give a general explanation.
+guide|案内する|v.|She guided us through the museum.
+happen|起こる|v.|What happened yesterday?
+healthy|健康な|adj.|Eating vegetables is healthy.
+hire|雇う|v.|We hired two new employees.
+hold|開催する・持つ|v.|We will hold a meeting tomorrow.
+however|しかし|adv.|However, the price is high.
+important|重要な|adj.|This is an important decision.
+impossible|不可能な|adj.|It is impossible to finish today.
+in charge|担当して|adj.|She is in charge of sales.
+industry|産業|n.|The car industry is changing.
+instead|代わりに|adv.|Take the bus instead of the train.
+interview|面接|n.|The interview starts at ten.
+invite|招待する|v.|We invited customers to the event.
+laboratory|研究室|n.|The laboratory is on the third floor.
+language|言語|n.|English is a global language.
+large|大きな|adj.|We need a large meeting room.
+later|後で|adv.|Please call me later.
+lead|導く|v.|She leads the research team.
+least|最も少ない|adj.|At least ten people attended.
+library|図書館|n.|The library closes at nine.
+likely|ありそうな|adj.|Rain is likely tomorrow.
+limited|限られた|adj.|Seats are limited.
+local|地元の|adj.|We buy local vegetables.
+main|主な|adj.|The main office is in Tokyo.
+major|主要な|adj.|This is a major problem.
+material|材料|n.|This material is very strong.
+measure|測る|v.|Measure the temperature carefully.
+member|会員|n.|Members receive special offers.
+method|方法|n.|This method saves time.
+modern|現代的な|adj.|The building has a modern design.
+step|手順・段階|n.|This is an important step.
+nearby|近くの|adj.|There is a nearby station.
+normal|通常の|adj.|Normal opening hours are nine to five.
+note|メモ・注意する|n.|Please take a note of the date.
+number|数・番号|n.|Please write your phone number.
+obtain|得る|v.|You can obtain a copy at the desk.
+occur|発生する|v.|Accidents can occur at any time.
+official|公式の|adj.|This is the official website.
+once|一度・〜するとすぐに|adv.|Please check once more.
+machinery|機械類|n.|Only trained staff can operate the machinery.
+opinion|意見|n.|Please share your opinion.
+ordinary|普通の|adj.|This is an ordinary day.
+outside|外側|n.|Please wait outside the building.
+owner|所有者|n.|The owner of the shop is friendly.
+particular|特定の|adj.|Please check this particular item.
+passenger|乗客|n.|Passengers must show their tickets.
+perfect|完全な|adj.|This is a perfect example.
+perhaps|たぶん|adv.|Perhaps we should wait.
+plan|計画|n.|We have a plan for next year.
+popular|人気のある|adj.|This product is popular with students.
+practice|練習|n.|Practice makes perfect.
+prefer|好む|v.|I prefer tea to coffee.
+draft|下書き|n.|Please check the draft report.
+presentation|発表|n.|We give a presentation every month.
+private|私的な|adj.|This is a private room.
+probably|おそらく|adv.|It will probably rain tomorrow.
+problem|問題|n.|We solved the problem.
+process|過程|n.|The process takes three days.
+proper|適切な|adj.|Please wear proper shoes in the laboratory.
+public|公共の|adj.|This is a public library.
+purpose|目的|n.|The purpose of this meeting is to share information.
+quickly|素早く|adv.|Please reply quickly.
+raise|上げる|v.|We raised the price slightly.
+reach|到達する|v.|We reached the station at noon.
+ready|準備ができた|adj.|Lunch is ready.
+realize|気づく|v.|I realized my mistake.
+reason|理由|n.|Please tell me the reason.
+newly|新しく|adv.|This store newly opened last week.
+record|記録|n.|Please keep a record of your expenses.
+refer|参照する|v.|Please refer to the manual.
+agenda|議題・予定表|n.|Please check the meeting agenda.
+release|発売する|v.|The new model will be released in June.
+reliable|信頼できる|adj.|She is a reliable colleague.
+remember|覚えている|v.|Please remember to lock the door.
+maintenance|保守・整備|n.|The machine needs regular maintenance.
+reply|返信する|v.|Please reply by email.
+researcher|研究者|n.|She is a researcher at the university.
+responsibility|責任|n.|Safety is everyone's responsibility.
+return|戻る・返却する|v.|Please return the book by Friday.
+discussion|話し合い|n.|We had a discussion yesterday.
+safe|安全な|adj.|This area is safe at night.
+same|同じ|adj.|Please use the same form.
+sample|試料・見本|n.|Please examine this sample.
+save|節約する・保存する|v.|This method saves energy.
+science|科学|n.|Science helps us understand nature.
+search|探す|v.|Search for the file on your computer.
+season|季節|n.|Spring is a beautiful season.
+seat|座席|n.|Please take your seat.
+send|送る|v.|Please send the file by email.
+separate|別々の|adj.|Please use a separate form.
+serious|深刻な|adj.|This is a serious problem.
+repeatedly|繰り返し|adv.|I visited the museum repeatedly.
+short|短い|adj.|Please write a short summary.
+show|見せる|v.|Please show your ticket.
+sign up|申し込む・登録する|v.|You can sign up online.
+simple|簡単な|adj.|This is a simple method.
+single|単一の|adj.|Please choose a single answer.
+skill|技能|n.|Communication is an important skill.
+solution|解決策・溶液|n.|We found a solution to the problem.
+special|特別な|adj.|We have a special offer today.
+spend|費やす|v.|We spend a lot of time on research.
+standard|標準|n.|This is the standard size.
+start|始める|v.|The meeting starts at nine.
+statement|声明・明細書|n.|Please check your bank statement.
+station|駅|n.|The station is near our office.
+store|店・保管する|n.|The store opens at nine.
+student|学生|n.|Students can use the library.
+study|勉強する・研究|v.|She studies chemistry.
+successful|成功した|adj.|The event was successful.
+suitable|適した|adj.|This room is suitable for meetings.
+summary|要約|n.|Please write a summary of the report.
+supply|供給する|v.|We supply parts to many companies.
+sure|確かな|adj.|Please make sure the door is closed.
+table|表・机|n.|Please see the table below.
+take part|参加する|v.|Many students take part in the event.
+teach|教える|v.|She teaches English.
+team|チーム|n.|Our team works well together.
+technical|技術的な|adj.|Please contact technical support.
+ticket|切符|n.|Please buy a ticket in advance.
+together|一緒に|adv.|Let's work together.
+tool|道具|n.|This tool is useful in the laboratory.
+topic|話題|n.|Today's topic is safety.
+traditional|伝統的な|adj.|This is a traditional festival.
+traffic|交通|n.|Traffic is heavy in the morning.
+transfer|乗り換える・移す|v.|Please transfer at the next station.
+treat|扱う・治療する|v.|Please treat customers politely.
+typical|典型的な|adj.|This is a typical example.
+understand|理解する|v.|I understand your question.
+university|大学|n.|She studies at a university.
+unless|〜でない限り|conj.|We will go unless it rains.
+until|〜まで|prep.|Please wait until noon.
+usually|通常は|adv.|We usually start at nine.
+valuable|価値のある|adj.|This is valuable information.
+variety|多様性・種類|n.|We offer a variety of products.
+view|眺め・意見|n.|The view from the hotel is beautiful.
+visit|訪問する|v.|We visited the factory yesterday.
+wait|待つ|v.|Please wait here.
+wear|身につける|v.|Please wear safety glasses.
+weather|天気|n.|The weather is fine today.
+weekend|週末|n.|We are closed on the weekend.
+weight|重さ|n.|Please check the weight of the package.
+whole|全体の|adj.|The whole team attended.
+wide|広い|adj.|We offer a wide range of products.
+willing|進んで〜する|adj.|She is willing to help.
+without|〜なしで|prep.|Please do not enter without permission.`.trim().split("\n").map(l => l.split("|"));
+const PART5 = `品詞|The new system works very ____.|efficient|efficiency|efficiently|efficience|2|副詞が動詞worksを修飾します。
+品詞|She gave a ____ presentation.|clear|clearly|clarity|clearing|0|名詞presentationの前は形容詞です。
+品詞|The ____ of the product is high.|quality|qualify|qualified|qualitatively|0|冠詞theの後は名詞です。
+品詞|Please read the instructions ____.|careful|carefully|care|careless|1|動詞readを修飾する副詞が必要です。
+品詞|He is a ____ worker.|reliable|rely|reliably|reliance|0|名詞workerの前は形容詞です。
+品詞|The manager made a quick ____.|decide|decision|decisive|decidedly|1|形容詞quickの後は名詞です。
+品詞|This method is ____ for beginners.|suitable|suitably|suitability|suit|0|be動詞の後は形容詞です。
+品詞|We need to ____ the schedule.|confirm|confirmation|confirmedly|confirms|0|toの後は動詞の原形です。
+品詞|The report was written ____.|brief|briefly|briefness|briefing|1|動詞を修飾する副詞が必要です。
+品詞|Customer ____ is important to us.|satisfaction|satisfy|satisfied|satisfactorily|0|主語になる名詞が必要です。
+時制|She ____ to the office every day.|go|goes|gone|going|1|主語sheで習慣は三人称単数現在です。
+時制|We ____ the report yesterday.|submit|submitted|submits|submitting|1|yesterdayがあるので過去形です。
+時制|They ____ a new store next month.|open|opened|will open|opens|2|next monthは未来です。
+時制|He has ____ in Tokyo for five years.|live|lived|lives|living|1|hasの後は過去分詞です。
+時制|The meeting ____ at nine tomorrow.|starts|started|start|starting|0|予定は現在形で表せます。
+時制|I ____ my keys last night.|lose|lost|loses|losing|1|last nightは過去です。
+時制|She was ____ when I called.|work|worked|working|works|2|wasの後は現在分詞で過去進行形です。
+時制|We have already ____ the form.|send|sent|sends|sending|1|haveの後は過去分詞sentです。
+時制|The train ____ ten minutes ago.|leave|left|leaves|leaving|1|agoがあるので過去形です。
+時制|By next year, we ____ the project.|finish|finished|will have finished|finishes|2|by next yearまでに完了する未来完了です。
+前置詞|The meeting starts ____ nine.|at|on|in|to|0|時刻にはatを使います。
+前置詞|The event is ____ June.|at|on|in|by|2|月にはinを使います。
+前置詞|Please submit it ____ Friday.|at|on|in|for|1|曜日にはonを使います。
+前置詞|She is interested ____ science.|at|in|on|for|1|be interested inで〜に興味があるです。
+前置詞|The office is next ____ the station.|to|at|in|with|0|next toで〜の隣です。
+前置詞|We arrived ____ the airport early.|at|in|on|to|0|空港という地点にはatを使います。
+前置詞|He is responsible ____ safety.|to|for|with|at|1|be responsible forで〜に責任があります。
+前置詞|The price depends ____ the size.|on|at|in|to|0|depend onで〜によるです。
+前置詞|Please write your name ____ the form.|on|at|in|with|0|用紙の表面に書くのでonです。
+前置詞|She traveled ____ train.|by|with|on|at|0|交通手段にはbyを使います。
+接続詞|____ it was raining, we went out.|Although|Because|So|Unless|0|雨なのに出かけた、という逆接です。
+接続詞|Please call me ____ you arrive.|when|because|although|so|0|到着したら、という時を表します。
+接続詞|We stayed home ____ it was snowing.|because|although|but|unless|0|理由を表すbecauseです。
+接続詞|You can pay by card ____ cash.|or|and|but|so|0|選択肢を表すorです。
+接続詞|He studied hard, ____ he passed the exam.|so|because|although|unless|0|結果を表すsoです。
+接続詞|____ you finish early, you can leave.|If|Because|Although|So|0|条件を表すIfです。
+接続詞|She is kind ____ helpful.|and|or|but|so|0|並列のandです。
+接続詞|The store is small ____ popular.|but|because|so|unless|0|小さいが人気、という逆接です。
+接続詞|Wait here ____ I return.|until|because|although|so|0|戻るまで待つuntilです。
+接続詞|____ the meeting, please turn off your phone.|During|Because|Although|Unless|0|会議の間はDuringです。
+語彙|Please ____ your reservation by email.|confirm|confuse|contain|continue|0|予約を確認するconfirmです。
+語彙|Members receive a ten percent ____.|discount|distance|decision|direction|0|割引はdiscountです。
+語彙|The ____ for the report is Friday.|deadline|device|detail|degree|0|締め切りはdeadlineです。
+語彙|We need ____ time to finish.|additional|ordinary|available|recent|0|追加の時間はadditional timeです。
+語彙|Please ____ the document to your email.|attach|attack|attend|attract|0|添付するattachです。
+語彙|The new product will be ____ in May.|released|repaired|repeated|replaced|0|発売されるreleasedです。
+語彙|She ____ for the position online.|applied|appeared|approved|arrived|0|apply forで申し込むです。
+語彙|We ____ our products on social media.|advertise|advise|affect|agree|0|宣伝するadvertiseです。
+語彙|Please ____ the instructions carefully.|follow|forward|forget|forgive|0|指示に従うfollowです。
+語彙|The hotel offers a ____ breakfast.|complimentary|complete|common|convenient|0|無料の、という意味のcomplimentaryです。`.trim().split("\n").map(l => l.split("|"));
+const LISTENING = `The meeting will start at three o'clock in the main conference room.|What time will the meeting start?|At two o'clock|At three o'clock|At four o'clock|At five o'clock|1|会議は3時に始まります。
+Please bring your identification card to the front desk.|What should you bring?|A passport photo|A ticket|An identification card|A map|2|身分証明書を持ってくるよう言っています。
+The library closes at nine in the evening on weekdays.|When does the library close on weekdays?|At seven|At eight|At nine|At ten|2|平日は夜9時に閉まります。
+Our new product will be available online from next Monday.|When will the product be available online?|Today|Tomorrow|Next Monday|Next month|2|来週月曜日からオンラインで入手できます。
+The train to the airport leaves from platform four.|Where does the airport train leave from?|Platform two|Platform three|Platform four|Platform five|2|4番ホームから出発します。
+Please turn off your mobile phone during the presentation.|What should you do during the presentation?|Take photos|Turn off your phone|Ask questions|Leave early|1|プレゼン中は携帯電話を切るよう言っています。
+Breakfast is served from seven to nine in the hotel restaurant.|Where is breakfast served?|In the lobby|In the hotel restaurant|In your room|At the station|1|ホテルのレストランで提供されます。
+The manager will visit our branch office next Tuesday.|Who will visit the branch office?|A customer|A student|The manager|A visitor|2|マネージャーが訪問します。
+You can get a ten percent discount if you show your membership card.|How can you get a discount?|By paying cash|By showing a membership card|By ordering online|By coming early|1|会員カードを見せると割引になります。
+The workshop will be held online because of the weather.|Why will the workshop be held online?|Because of the weather|Because of cost|Because of time|Because of travel|0|天気のためオンライン開催です。
+Please submit the report by Friday afternoon.|When should the report be submitted?|By Thursday morning|By Friday afternoon|By Saturday|By Monday|1|金曜午後までに提出です。
+The museum is closed on Mondays but open on weekends.|When is the museum closed?|On Fridays|On Saturdays|On Sundays|On Mondays|3|月曜日が休館日です。
+She has worked at this company for five years.|How long has she worked at the company?|Three years|Four years|Five years|Six years|2|5年間働いています。
+The package will be delivered tomorrow morning.|When will the package be delivered?|This evening|Tomorrow morning|Tomorrow evening|Next week|1|明日の朝に配達されます。
+Visitors must sign in at the front desk before entering.|What must visitors do first?|Pay a fee|Sign in at the front desk|Wait outside|Show a ticket|1|受付で記名が必要です。
+The new office is near the station and has a large meeting room.|What does the new office have?|A small kitchen|A large meeting room|A parking garage|A library|1|大きな会議室があります。
+Please contact us if you have any questions about your order.|What should you do if you have questions?|Visit the store|Contact the company|Cancel the order|Wait a week|1|質問があれば連絡するよう言っています。
+The course starts in April and ends in July.|When does the course end?|In April|In May|In June|In July|3|7月に終わります。
+He bought a ticket online because it was cheaper.|Why did he buy a ticket online?|It was faster|It was cheaper|It was easier|It was required|1|安かったためです。
+The laboratory is on the third floor next to the library.|Where is the laboratory?|On the first floor|On the second floor|On the third floor|On the fourth floor|2|3階にあります。`.trim().split("\n").map(l => l.split("|"));
 function makeQuiz(rng, n){
   const idx = WORDS.map((_, i) => i);
   for (let i = idx.length - 1; i > 0; i--){
@@ -889,7 +1409,9 @@ function makeQuiz(rng, n){
     [idx[i], idx[j]] = [idx[j], idx[i]];
   }
   return idx.slice(0, n).map(i => {
-    const others = idx.filter(k => k !== i).slice(0, 3);
+    const seenM = new Set([WORDS[i][1]]);
+    const others = [];
+    for (const k of idx){ if (k !== i && !seenM.has(WORDS[k][1])){ seenM.add(WORDS[k][1]); others.push(k); if (others.length === 3) break; } }
     const choices = [i, ...others];
     for (let a = choices.length - 1; a > 0; a--){
       const b = Math.floor(rng() * (a + 1));
@@ -943,10 +1465,10 @@ const TOOLS = [
   {id:"extraction", name:"抽出・洗浄の溶媒量目安", cat:"実験", panel:"panel-protocol", kw:"抽出 洗浄 分液 溶媒"},
   {id:"column", name:"カラム溶媒計算", cat:"実験", panel:"panel-protocol", kw:"カラム シリカ 溶媒 フラクション"},
   {id:"toeic-quiz", name:"単語クイズ", cat:"TOEIC", panel:"panel-toeic", kw:"toeic 単語 クイズ 英単語"},
-  {id:"toeic-words", name:"単語1,000語", cat:"TOEIC", panel:"panel-toeic", soon:true, kw:"toeic 単語 1000"},
-  {id:"toeic-part5", name:"Part5形式の問題", cat:"TOEIC", panel:"panel-toeic", soon:true, kw:"toeic part5 文法"},
-  {id:"toeic-listening", name:"聞き取り問題", cat:"TOEIC", panel:"panel-toeic", soon:true, kw:"toeic リスニング 聞き取り"},
-  {id:"toeic-daily", name:"今日の10問", cat:"TOEIC", panel:"panel-toeic", soon:true, kw:"toeic 今日 復習"}
+  {id:"toeic-words", name:"単語帳", cat:"TOEIC", panel:"panel-toeic", kw:"toeic 単語帳 単語 一覧 1000"},
+  {id:"toeic-part5", name:"Part5形式の問題", cat:"TOEIC", panel:"panel-toeic", kw:"toeic part5 文法 語彙"},
+  {id:"toeic-listening", name:"聞き取り問題", cat:"TOEIC", panel:"panel-toeic", kw:"toeic リスニング 聞き取り 音声"},
+  {id:"toeic-daily", name:"今日の10問", cat:"TOEIC", panel:"panel-toeic", kw:"toeic 今日 復習 連続"}
 ];
 const PANEL_HASH = {"panel-chem":"chem", "panel-protocol":"protocol", "panel-toeic":"toeic"};
 function filterTools(query){
@@ -1028,6 +1550,7 @@ function renderNav(){
     wrap.lastChild.appendChild(b);
     navCount++;
   });
+  $("soonDetails").style.display = list.some(t => t.soon) ? "" : "none";
   list.filter(t => t.soon).forEach(t => {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = t.name;
@@ -1636,10 +2159,223 @@ function renderQuiz(){
     });
   });
 }
+$("quizStatus").textContent = "全" + WORDS.length + "語から10問出題します。";
 $("quizStart").addEventListener("click", () => {
   quiz = makeQuiz(Math.random, 10); quizPos = 0; quizScore = 0;
   $("quizStart").textContent = "最初からやり直す";
   renderQuiz();
+});
+
+/* ===== TOEIC: 単語帳 / Part5 / リスニング / 今日の10問 ===== */
+function escHtml(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function shuffleArr(a, rng){
+  const r = rng || Math.random;
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function speakEn(text, rate){
+  if (!("speechSynthesis" in window)) return false;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = rate || 1;
+  const v = speechSynthesis.getVoices().find(x => /^en[-_]US/i.test(x.lang)) ||
+            speechSynthesis.getVoices().find(x => /^en/i.test(x.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+  return true;
+}
+/* 単語帳 */
+const LEARNED_KEY = "chemToolsToeicLearned";
+function loadLearned(){
+  try { return new Set(JSON.parse(localStorage.getItem(LEARNED_KEY) || "[]")); }
+  catch (e) { return new Set(); }
+}
+let learnedSet = loadLearned();
+function saveLearned(){
+  try { localStorage.setItem(LEARNED_KEY, JSON.stringify([...learnedSet])); } catch (e) {}
+}
+function renderWords(){
+  const q = $("wordsSearch").value.trim().toLowerCase();
+  const f = $("wordsFilter").value;
+  const rows = WORDS.filter(w => {
+    if (f === "learned" && !learnedSet.has(w[0])) return false;
+    if (f === "unlearned" && learnedSet.has(w[0])) return false;
+    if (q && !(w[0].toLowerCase().includes(q) || w[1].includes(q) || w[3].toLowerCase().includes(q))) return false;
+    return true;
+  });
+  $("wordsCount").textContent = WORDS.length;
+  $("wordsStatus").textContent = "現在" + WORDS.length + "語（目標1,000語）・覚えた " +
+    learnedSet.size + "語・表示中 " + rows.length + "語";
+  $("wordsBar").style.width = (WORDS.length ? learnedSet.size / WORDS.length * 100 : 0) + "%";
+  $("wordsList").innerHTML = rows.length ? rows.map(w =>
+    '<div class="word-row' + (learnedSet.has(w[0]) ? " learned" : "") + '">' +
+    '<input type="checkbox" data-learned="' + escHtml(w[0]) + '"' + (learnedSet.has(w[0]) ? " checked" : "") +
+    ' aria-label="' + escHtml(w[0]) + 'を覚えた">' +
+    '<div><span class="word-main">' + escHtml(w[0]) + '</span><span class="word-pos">' + escHtml(w[2]) + '</span>' +
+    '<div class="word-mean">' + escHtml(w[1]) + '</div><div class="word-ex">' + escHtml(w[3]) + '</div></div>' +
+    '<button type="button" class="speak-btn" data-speak="' + escHtml(w[0]) + '">音声</button></div>'
+  ).join("") : '<p class="hint" style="padding:12px">該当する単語がありません。</p>';
+  $("wordsList").querySelectorAll("[data-learned]").forEach(cb => {
+    cb.addEventListener("change", () => {
+      if (cb.checked) learnedSet.add(cb.dataset.learned); else learnedSet.delete(cb.dataset.learned);
+      saveLearned(); renderWords();
+    });
+  });
+  $("wordsList").querySelectorAll("[data-speak]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!speakEn(btn.dataset.speak, 0.9)) btn.textContent = "音声不可";
+    });
+  });
+}
+$("wordsSearch").addEventListener("input", renderWords);
+$("wordsFilter").addEventListener("change", renderWords);
+renderWords();
+
+/* 共通クイズエンジン: items = {head, cat, prompt, choices, answer, explain, speak} */
+function runQuizEngine(cfg){
+  cfg.items = cfg.items.map(q => {
+    const order = shuffleArr(q.choices.map((_, i) => i));
+    return Object.assign({}, q, {choices: order.map(i => q.choices[i]),
+                                 answer: order.indexOf(q.answer)});
+  });
+  let pos = 0, score = 0, answered = false;
+  const area = $(cfg.areaId), status = $(cfg.statusId), startBtn = $(cfg.startId);
+  function render(){
+    if (pos >= cfg.items.length){
+      status.textContent = "終了。スコア " + score + " / " + cfg.items.length;
+      area.innerHTML = '<div class="result"><div class="k">スコア</div><div class="big">' +
+        score + " / " + cfg.items.length + "</div></div>";
+      startBtn.textContent = "もう一度";
+      if (cfg.onFinish) cfg.onFinish(score, cfg.items.length);
+      return;
+    }
+    const q = cfg.items[pos];
+    answered = false;
+    status.textContent = (pos + 1) + " / " + cfg.items.length + " 問目（正解 " + score + "）";
+    area.innerHTML =
+      (q.cat ? '<p class="q-cat">' + escHtml(q.cat) + "</p>" : "") +
+      (q.head ? '<p class="quiz-word">' + escHtml(q.head) + "</p>" : "") +
+      (q.prompt ? '<p class="q-sentence">' + escHtml(q.prompt) + "</p>" : "") +
+      (q.speak ? '<div class="buttons"><button class="act primary" type="button" id="' + cfg.areaId + 'Play">音声を再生</button></div>' +
+        '<p class="hint" id="' + cfg.areaId + 'PlayHint"></p>' : "") +
+      '<div class="choices">' + q.choices.map((c, i) =>
+        '<button type="button" data-choice="' + i + '">' + escHtml(c) + "</button>").join("") + "</div>" +
+      '<div id="' + cfg.areaId + 'Feedback"></div>';
+    if (q.speak){
+      const play = () => {
+        const rate = cfg.rateId ? parseFloat($(cfg.rateId).value) : 1;
+        if (!speakEn(q.speak, rate))
+          $(cfg.areaId + "PlayHint").textContent = "このブラウザでは音声合成が使えません。回答後にスクリプトを表示します。";
+      };
+      $(cfg.areaId + "Play").addEventListener("click", play);
+      play();
+    }
+    area.querySelectorAll("[data-choice]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (answered) return;
+        answered = true;
+        const ok = Number(btn.dataset.choice) === q.answer;
+        if (ok) score++;
+        btn.classList.add(ok ? "correct" : "wrong");
+        area.querySelectorAll("[data-choice]").forEach(b => {
+          if (Number(b.dataset.choice) === q.answer) b.classList.add("correct");
+        });
+        $(cfg.areaId + "Feedback").innerHTML = '<div class="feedback">' +
+          (ok ? "正解。" : "不正解。正解は「" + escHtml(q.choices[q.answer]) + "」。") +
+          (q.script ? '<div class="word-ex">スクリプト: ' + escHtml(q.script) + "</div>" : "") +
+          (q.explain ? '<div class="word-ex">' + escHtml(q.explain) + "</div>" : "") + "</div>";
+        const next = document.createElement("button");
+        next.className = "act primary"; next.type = "button";
+        next.textContent = pos + 1 >= cfg.items.length ? "結果を見る" : "次の問題";
+        next.style.marginTop = "12px"; next.style.width = "100%";
+        next.addEventListener("click", () => { pos++; render(); });
+        area.appendChild(next);
+      });
+    });
+  }
+  startBtn.textContent = "最初からやり直す";
+  render();
+}
+/* Part5 */
+$("part5Start").addEventListener("click", () => {
+  const cat = $("part5Cat").value;
+  const pool = PART5.filter(q => cat === "all" || q[0] === cat);
+  const items = shuffleArr(pool.slice()).slice(0, 10).map(q => ({
+    cat: q[0], prompt: q[1], choices: q.slice(2, 6), answer: Number(q[6]), explain: q[7]
+  }));
+  runQuizEngine({areaId: "part5Area", statusId: "part5Status", startId: "part5Start", items});
+});
+/* リスニング */
+$("listenStart").addEventListener("click", () => {
+  const items = shuffleArr(LISTENING.slice()).slice(0, 10).map(q => ({
+    cat: "聞き取り", prompt: "音声を聞いて、正しい答えを選んでください。",
+    speak: q[0] + " " + q[1], script: q[0] + " " + q[1],
+    choices: q.slice(2, 6), answer: Number(q[6]), explain: q[7]
+  }));
+  runQuizEngine({areaId: "listenArea", statusId: "listenStatus", startId: "listenStart",
+                 rateId: "listenRate", items});
+});
+/* 今日の10問 */
+const DAILY_KEY = "chemToolsToeicDaily";
+function dateKey(d){
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+         String(d.getDate()).padStart(2, "0");
+}
+function seededRng(seedStr){
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++){ h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return function(){
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+function loadDaily(){
+  try { return JSON.parse(localStorage.getItem(DAILY_KEY) || "{}"); } catch (e) { return {}; }
+}
+function dailyStatusText(){
+  const today = dateKey(new Date());
+  const rec = loadDaily();
+  const done = rec.results && rec.results[today] !== undefined;
+  return "今日（" + today + "）" + (done ? "のスコア " + rec.results[today] + " / 10・" : "は未実施・") +
+         "連続 " + (rec.streak || 0) + "日。単語5問＋Part5形式5問。";
+}
+$("dailyStatus").textContent = dailyStatusText();
+$("dailyStart").addEventListener("click", () => {
+  const today = dateKey(new Date());
+  const rng = seededRng("toeic-daily-" + today);
+  const wordIdx = shuffleArr(WORDS.map((_, i) => i), rng).slice(0, 5);
+  const wordItems = wordIdx.map(i => {
+    const seenM = new Set([WORDS[i][1]]);
+    const others = [];
+    for (const k of shuffleArr(WORDS.map((_, j) => j), rng)){
+      if (k !== i && !seenM.has(WORDS[k][1])){ seenM.add(WORDS[k][1]); others.push(k); if (others.length === 3) break; }
+    }
+    const choices = shuffleArr([WORDS[i][1], ...others.map(k => WORDS[k][1])], rng);
+    return {cat: "単語", head: WORDS[i][0], prompt: WORDS[i][2] + " の意味は？",
+            choices, answer: choices.indexOf(WORDS[i][1]),
+            explain: WORDS[i][0] + " = " + WORDS[i][1] + "。" + WORDS[i][3]};
+  });
+  const partItems = shuffleArr(PART5.slice(), rng).slice(0, 5).map(q => ({
+    cat: "Part5・" + q[0], prompt: q[1], choices: q.slice(2, 6),
+    answer: Number(q[6]), explain: q[7]
+  }));
+  const items = [];
+  for (let i = 0; i < 5; i++){ items.push(wordItems[i]); items.push(partItems[i]); }
+  runQuizEngine({areaId: "dailyArea", statusId: "dailyStatus", startId: "dailyStart", items,
+    onFinish: score => {
+      const rec = loadDaily();
+      rec.results = rec.results || {};
+      const firstToday = rec.results[today] === undefined;
+      rec.results[today] = score;
+      if (firstToday){
+        const y = new Date(); y.setDate(y.getDate() - 1);
+        rec.streak = rec.lastDate === dateKey(y) ? (rec.streak || 0) + 1 : 1;
+        rec.lastDate = today;
+      }
+      try { localStorage.setItem(DAILY_KEY, JSON.stringify(rec)); } catch (e) {}
+      $("dailyStatus").textContent = dailyStatusText();
+    }});
 });
 </script>
 </body>
