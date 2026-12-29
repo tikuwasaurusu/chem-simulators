@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>結晶化シミュレーター｜化学シミュレーター集</title>
+<meta name="description" content="冷やす速さと種結晶の量を変えると、結晶の数と大きさがどう変わるか、触って分かるシミュレーター。はちみつが白く固まるのも結晶化です。">
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#facc15;--accent2:#38bdf8;--border:#334155}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  main{max-width:880px;margin:0 auto;padding:16px}
+  h1{font-size:1.4rem;margin:.4em 0 .2em}
+  .sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+  .stage{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px}
+  canvas{display:block;width:100%;height:auto;background:#0b1220;border-radius:8px}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--muted);margin-top:8px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+  .controls{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px}
+  .row{margin:10px 0}
+  label{display:flex;justify-content:space-between;font-weight:600;font-size:.95rem}
+  label output{color:var(--accent);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
+  .hint{font-size:.82rem;color:var(--muted);margin:2px 0 0}
+  .buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  button{flex:1;min-width:110px;padding:12px;border-radius:10px;border:1px solid var(--border);background:#0b1220;color:var(--text);font-size:1rem;cursor:pointer}
+  button.primary{background:var(--accent);color:#1c1917;border-color:var(--accent);font-weight:700}
+  button:active{transform:translateY(1px)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+  .stat{background:#0b1220;border:1px solid var(--border);border-radius:10px;padding:10px}
+  .stat .k{font-size:.78rem;color:var(--muted)}
+  .stat .v{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .explain{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px;font-size:.95rem}
+  .explain p{margin:.4em 0}
+  .simplify{color:var(--muted);font-size:.85rem;border-top:1px dashed var(--border);padding-top:8px;margin-top:10px}
+  footer{color:var(--muted);font-size:.82rem;text-align:center;padding:20px 8px}
+  a{color:var(--accent2)}
+  /* マスコット差し込み口: 公開時に既存素材（黄色い貝・黒サングラス）をここへ小さく入れる。描き直し禁止 */
+  .mascot-slot{display:inline-block;min-width:1px}
+</style>
+</head>
+<body>
+<main>
+  <p class="sub"><a href="./index.html">← 化学シミュレーター集</a></p>
+  <h1>結晶化：急いで冷やすと、小さい結晶がたくさんできる</h1>
+  <p class="sub">熱い溶液を冷やす速さと種結晶の量を動かして、「結晶の数」と「1個の大きさ」の分け合いを見てみよう。はちみつが白く固まるのも、ブドウ糖の結晶化です。</p>
+
+  <section class="stage" aria-label="シミュレーション画面">
+    <canvas id="cv" width="840" height="520"></canvas>
+    <div class="legend">
+      <span><span class="dot" style="background:#7dd3fc"></span>溶けている分子</span>
+      <span><span class="dot" style="background:#e0f2fe"></span>結晶</span>
+      <span><span class="dot" style="background:#facc15"></span>種結晶から育った結晶</span>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="操作">
+    <div class="row">
+      <label for="cool">冷やす速さ <output id="coolOut">ふつう</output></label>
+      <input id="cool" type="range" min="1" max="5" step="0.5" value="2">
+      <p class="hint">急冷 → 溶けきれない分が一気にあふれて（過飽和）、新しい結晶の芽（核）がたくさん生まれる。</p>
+    </div>
+    <div class="row">
+      <label for="seeds">種結晶の量 <output id="seedsOut">0 個</output></label>
+      <input id="seeds" type="range" min="0" max="15" step="1" value="0">
+      <p class="hint">最初に入れておく小さな結晶。リセットで反映されます。少し入れると勝手な核生成を抑えて大きく育ち、多すぎると分け合って1個は小さくなる。</p>
+    </div>
+    <div class="buttons">
+      <button id="toggle" class="primary" type="button">一時停止</button>
+      <button id="reset" type="button">リセット</button>
+      <button id="presetSlow" type="button">ゆっくり冷やして比較</button>
+      <button id="presetFast" type="button">急冷して比較</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">温度／過飽和度（1を超えると結晶化が進む）</div><div class="v" id="tempS">80℃／1.00</div></div>
+      <div class="stat"><div class="k">結晶の数</div><div class="v" id="count">0 個</div></div>
+      <div class="stat"><div class="k">結晶の平均の大きさ（模型内の単位）</div><div class="v" id="avg">—</div></div>
+      <div class="stat"><div class="k">結晶化した割合</div><div class="v" id="frac">0%</div></div>
+    </div>
+  </section>
+
+  <section class="explain">
+    <p><strong>何が起きているか：</strong>冷えると溶けていられる量（溶解度）が減り、あふれた分が結晶になります。結晶化には「新しい芽が生まれる核生成」と「今ある結晶が育つ成長」の2つがあります。</p>
+    <p><strong>なぜか：</strong>急冷すると過飽和が大きく跳ね上がり、核生成が一気に進んで小さい結晶がたくさんできます。ゆっくり冷やすと、過飽和が小さいうちに成長が追いつくので、少ない結晶が大きく育ちます。最後に固まる量はほぼ同じで、違うのは分け合い方です。</p>
+    <p><strong>試し方：</strong>「ゆっくり」と「急冷」でリセットして、結晶の数と平均の大きさを見比べてください。種結晶を少し入れると過飽和の跳ね上がりが抑えられて大きく育ち、入れすぎると分け合って小さくなります。</p>
+    <p class="simplify"><strong>簡略化した点：</strong>数値は定性的な模型です。溶解度は温度に比例して減ると近似し、核生成の速さは過飽和のずれの3乗に比例、成長の速さは結晶の表面積と過飽和のずれに比例させています。かき混ぜによる二次核生成、小さい結晶が消えて大きい結晶が育つ熟成（オストワルド熟成）、不純物の影響、実際の結晶の形（晶癖）は入れていません。画面は2次元で、大きさは模型内の単位です。</p>
+  </section>
+
+  <footer><span class="mascot-slot" aria-hidden="true"></span>理系のムダヅ貝｜化学シミュレーター集 v0.1</footer>
+</main>
+
+<script>
+"use strict";
+/*MODEL_START*/
+/* 定性模型（核生成と成長の競合）:
+   - 溶質の総量は固定。溶解度（溶けていられる上限）は冷却で直線的に減る。
+   - 過飽和度 S = 溶けている量 / 溶解度。S>1 のあふれ分が結晶化の駆動力。
+   - 核生成: 単位時間あたりの新しい核の期待値 ∝ (S-1)^3
+     （実際の核生成速度は過飽和に対して急激に増える。ここでは3乗で近似）
+   - 成長: 各結晶の増加量 ∝ 表面積（2次元なので質量の平方根）× (S-1)
+   → 急冷では S が跳ね上がって核が大量に生まれ、小さい結晶が多数できる。
+     緩冷では成長が S の上昇に追いつき、少ない結晶が大きく育つ。
+     種結晶は最初から成長の受け皿になるので S の跳ね上がりと勝手な核生成を
+     抑える（少量なら大きく育つ）が、多すぎると分け合って1個は小さくなる。
+     最終の結晶化量は条件によらず
+     ほぼ同じ（総量と最終温度で決まる）という教科書の関係を再現する。 */
+const TOTAL_SOLUTE = 1000;
+const T_START = 80, T_END = 20;
+function solubilityCap(T){ return 350 + (T - T_END) * (650 / (T_START - T_END)); }
+function createState(seedCount, rng){
+  const crystals = [];
+  let dissolved = TOTAL_SOLUTE;
+  for (let i = 0; i < seedCount; i++){
+    crystals.push({m: 2, seed: true, x: 0.06 + rng() * 0.88, y: 0.08 + rng() * 0.84, rot: rng() * Math.PI});
+    dissolved -= 2;
+  }
+  return {T: T_START, dissolved, crystals, sMax: 1, done: false};
+}
+function supersaturation(state){ return state.dissolved / solubilityCap(state.T); }
+function stepModel(state, coolRate, rng){
+  if (state.done) return state;
+  if (state.T > T_END) state.T = Math.max(T_END, state.T - 0.04 * coolRate);
+  const S = supersaturation(state);
+  if (S > state.sMax) state.sMax = S;
+  const excess = Math.max(S - 1, 0);
+  // 核生成（ポアソン的に発生）
+  const lambda = 60 * Math.pow(excess, 3);
+  let k = 0, p = 1;
+  const L = Math.exp(-lambda);
+  do { p *= rng(); k++; } while (p > L && k < 30);
+  for (let i = 0; i < k - 1; i++){
+    if (state.dissolved > 10){
+      state.crystals.push({m: 1.5, seed: false, x: 0.04 + rng() * 0.92, y: 0.06 + rng() * 0.88, rot: rng() * Math.PI});
+      state.dissolved -= 1.5;
+    }
+  }
+  // 成長
+  if (state.crystals.length && excess > 0){
+    const gains = state.crystals.map(c => 0.6 * Math.sqrt(c.m) * excess);
+    let total = gains.reduce((a, b) => a + b, 0);
+    const avail = Math.max(state.dissolved - solubilityCap(state.T), 0);
+    if (total > avail && total > 0){
+      const scale = avail / total;
+      for (let i = 0; i < gains.length; i++) gains[i] *= scale;
+      total = avail;
+    }
+    state.crystals.forEach((c, i) => { c.m += gains[i]; });
+    state.dissolved -= total;
+  }
+  if (state.T <= T_END && state.dissolved - solubilityCap(state.T) < 1) state.done = true;
+  return state;
+}
+/*MODEL_END*/
+
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const W = cv.width, H = cv.height;
+const el = id => document.getElementById(id);
+const coolEl = el("cool"), seedsEl = el("seeds");
+
+let state = null, particles = [], running = true;
+
+function reset(){
+  state = createState(parseInt(seedsEl.value, 10), Math.random);
+  particles = [];
+  for (let i = 0; i < 260; i++){
+    particles.push({x: 10 + Math.random() * (W - 20), y: 10 + Math.random() * (H - 20),
+                    vx: (Math.random() - .5) * .6, vy: (Math.random() - .5) * .6});
+  }
+  updateStats();
+}
+
+function step(){
+  // 画面のテンポ用に模型を2ステップ進める（模型自体の関係は不変）
+  const cool = parseFloat(coolEl.value);
+  stepModel(state, cool, Math.random);
+  stepModel(state, cool, Math.random);
+  const jitter = 0.3 + (state.T - T_END) / (T_START - T_END) * 1.1;
+  for (const p of particles){
+    p.x += p.vx * jitter + (Math.random() - .5) * jitter;
+    p.y += p.vy * jitter + (Math.random() - .5) * jitter;
+    if (p.x < 6) p.x = 6; if (p.x > W - 6) p.x = W - 6;
+    if (p.y < 6) p.y = 6; if (p.y > H - 6) p.y = H - 6;
+  }
+}
+
+function drawCrystal(c){
+  const x = c.x * W, y = c.y * H;
+  const r = 3 + 2.6 * Math.sqrt(c.m);
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++){
+    const a = c.rot + i * Math.PI / 3;
+    const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * 0.82;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = c.seed ? "rgba(250,204,21,.30)" : "rgba(224,242,254,.30)";
+  ctx.fill();
+  ctx.strokeStyle = c.seed ? "#facc15" : "#bae6fd";
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.beginPath();
+  for (let i = 0; i < 6; i += 2){
+    const a = c.rot + i * Math.PI / 3;
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.82);
+  }
+  ctx.strokeStyle = "rgba(186,230,253,.45)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+function draw(){
+  // 温度で背景の色味を変える（熱い=わずかに暖色、冷えた=青）
+  const warm = (state.T - T_END) / (T_START - T_END);
+  ctx.fillStyle = "rgb(" + Math.round(11 + warm * 26) + "," + Math.round(18 + warm * 8) + "," + Math.round(32 - warm * 6) + ")";
+  ctx.fillRect(0, 0, W, H);
+  const shown = Math.round(particles.length * state.dissolved / TOTAL_SOLUTE);
+  ctx.fillStyle = "#7dd3fc";
+  for (let i = 0; i < shown; i++){
+    const p = particles[i];
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const c of state.crystals) drawCrystal(c);
+  if (state.done){
+    ctx.fillStyle = "rgba(226,232,240,.92)"; ctx.font = "bold 26px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("冷えきりました（20℃）", W / 2, 44);
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("条件を変えてリセットし、結晶の数と平均の大きさを見比べてみよう", W / 2, 74);
+  }
+}
+
+function coolLabel(v){
+  if (v <= 1) return "ゆっくり";
+  if (v <= 2) return "ふつう";
+  if (v <= 3.5) return "速め";
+  return "急冷";
+}
+
+function updateStats(){
+  const cool = parseFloat(coolEl.value);
+  el("coolOut").textContent = coolLabel(cool) + "（相対値 " + cool.toFixed(1) + "）";
+  el("seedsOut").textContent = seedsEl.value + " 個";
+  el("tempS").textContent = Math.round(state.T) + "℃／" + supersaturation(state).toFixed(2);
+  const n = state.crystals.length;
+  el("count").textContent = n + " 個";
+  const crystallized = TOTAL_SOLUTE - state.dissolved;
+  el("avg").textContent = n ? (crystallized / n).toFixed(0) : "—";
+  el("frac").textContent = Math.round(crystallized / TOTAL_SOLUTE * 100) + "%";
+}
+
+let frame = 0;
+function loop(){
+  if (running) step();
+  draw();
+  if (++frame % 6 === 0) updateStats();
+  requestAnimationFrame(loop);
+}
+
+coolEl.addEventListener("input", updateStats);
+seedsEl.addEventListener("input", updateStats);
+el("toggle").addEventListener("click", () => {
+  running = !running;
+  el("toggle").textContent = running ? "一時停止" : "再開";
+});
+function restart(){ reset(); running = true; el("toggle").textContent = "一時停止"; updateStats(); }
+el("reset").addEventListener("click", restart);
+el("presetSlow").addEventListener("click", () => { coolEl.value = "1"; seedsEl.value = "0"; restart(); });
+el("presetFast").addEventListener("click", () => { coolEl.value = "5"; seedsEl.value = "0"; restart(); });
+
+reset();
+loop();
+</script>
+</body>
+</html>
