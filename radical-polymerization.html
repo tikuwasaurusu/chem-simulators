@@ -283,13 +283,25 @@ function updateStats(){
   updateInfo();
 }
 
+let monomers = [], chains = [], finishedDP = [], consumed = 0;
+let running = true;
 let frame = 0;
+let lastFrameAt = Date.now();
 function loop(){
+  lastFrameAt = Date.now();
   if (running){ step(); }
   draw();
   if (++frame % 6 === 0) updateStats();
   requestAnimationFrame(loop);
 }
+// フォールバック: タブ非表示や自動ブラウザでrequestAnimationFrameが止まっても進むようにする
+setInterval(() => {
+  if (Date.now() - lastFrameAt < 300) return; // rAFが回っている間は何もしない
+  lastFrameAt = Date.now();
+  if (running){ for (let i = 0; i < 15; i++) step(); }
+  draw();
+  updateStats();
+}, 250);
 
 initiatorEl.addEventListener("input", updateStats);
 tempEl.addEventListener("input", updateStats);
