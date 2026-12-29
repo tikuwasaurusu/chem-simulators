@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ツール集｜化学計算・実験プロトコル・TOEIC単語</title>
+<meta name="description" content="モル質量計算、重合レシピ計算、TOEIC対策の単語クイズを1ページで切り替えて使える実用ツール集。">
+<meta property="og:title" content="ツール集｜化学計算・実験プロトコル・TOEIC単語">
+<meta property="og:description" content="モル質量計算、重合レシピ計算、TOEIC対策の単語クイズを1ページで切り替えて使える実用ツール集。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tikuwasaurusu.github.io/chem-simulators/tools.html">
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#facc15;--accent2:#38bdf8;--border:#334155}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  main{max-width:880px;margin:0 auto;padding:16px}
+  h1{font-size:1.4rem;margin:.4em 0 .2em}
+  h2{font-size:1.1rem;margin:.2em 0 .4em}
+  .sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+  a{color:var(--accent2)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .tabs button{flex:1;min-width:140px;padding:14px 10px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:1rem;font-weight:700;cursor:pointer}
+  .tabs button[aria-selected="true"]{background:var(--accent);color:#1c1917;border-color:var(--accent)}
+  .panel{display:none}
+  .panel.active{display:block}
+  .tool{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:12px}
+  .row{margin:12px 0}
+  label{display:block;font-weight:600;font-size:.95rem;margin-bottom:4px}
+  input[type=text],input[type=number],select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:#0b1220;color:var(--text);font-size:1.05rem}
+  .hint{font-size:.82rem;color:var(--muted);margin:4px 0 0}
+  .buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  button.act{flex:1;min-width:110px;padding:12px;border-radius:10px;border:1px solid var(--border);background:#0b1220;color:var(--text);font-size:1rem;cursor:pointer}
+  button.primary{background:var(--accent);color:#1c1917;border-color:var(--accent);font-weight:700}
+  .result{background:#0b1220;border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:14px}
+  .result .big{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .result .k{font-size:.78rem;color:var(--muted)}
+  .error{color:#f87171}
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+  th,td{border-bottom:1px solid var(--border);padding:8px 6px;text-align:left;font-size:.95rem}
+  th{color:var(--muted);font-size:.82rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;opacity:.6}
+  .card h3{font-size:1rem;margin:0 0 6px}
+  .card p{margin:0;color:var(--muted);font-size:.9rem}
+  .tag{display:inline-block;font-size:.75rem;color:#1c1917;background:var(--accent);border-radius:999px;padding:1px 8px;margin-bottom:8px;font-weight:700}
+  .tag.soon{background:var(--border);color:var(--muted)}
+  .explain{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px;font-size:.95rem}
+  .simplify{color:var(--muted);font-size:.85rem;border-top:1px dashed var(--border);padding-top:8px;margin-top:10px}
+  .choices{display:grid;gap:8px;margin-top:12px}
+  .choices button{padding:14px;border-radius:10px;border:1px solid var(--border);background:#0b1220;color:var(--text);font-size:1rem;cursor:pointer;text-align:left}
+  .choices button.correct{border-color:#4ade80;background:#052e16}
+  .choices button.wrong{border-color:#f87171;background:#450a0a}
+  .quiz-word{font-size:2rem;font-weight:700;text-align:center;margin:16px 0 4px}
+  .quiz-pos{text-align:center;color:var(--muted);margin:0}
+  .sim-nav{text-align:center;padding:16px 8px 0;font-size:.9rem}
+  .sim-nav a{color:var(--accent2);margin:0 8px}
+  footer{color:var(--muted);font-size:.82rem;text-align:center;padding:20px 8px}
+  .mascot-slot{display:inline-block;min-width:1px}
+</style>
+</head>
+<body>
+<main>
+  <p class="sub"><a href="./index.html">← 化学シミュレーター集</a></p>
+  <h1>ツール集</h1>
+  <p class="sub">化学計算・実験プロトコル・TOEIC単語を、タブで切り替えて使えます。各カテゴリに動くツールが1つずつあります。</p>
+
+  <div class="tabs" role="tablist" aria-label="カテゴリ選択">
+    <button type="button" role="tab" id="tab-chem" aria-selected="true" aria-controls="panel-chem" data-panel="panel-chem">化学計算</button>
+    <button type="button" role="tab" id="tab-protocol" aria-selected="false" aria-controls="panel-protocol" data-panel="panel-protocol">実験プロトコル</button>
+    <button type="button" role="tab" id="tab-toeic" aria-selected="false" aria-controls="panel-toeic" data-panel="panel-toeic">TOEIC単語</button>
+  </div>
+
+  <!-- 化学計算 -->
+  <section class="panel active" id="panel-chem" role="tabpanel" aria-labelledby="tab-chem">
+    <div class="tool">
+      <span class="tag">公開中 v0.1</span>
+      <h2>モル質量計算</h2>
+      <div class="row">
+        <label for="formula">化学式</label>
+        <input id="formula" type="text" value="CuSO4·5H2O" autocomplete="off" spellcheck="false">
+        <p class="hint">括弧 Ca(OH)2、水和物 CuSO4·5H2O（「.」や「*」でも可）に対応。元素記号は大文字・小文字を区別します。</p>
+      </div>
+      <div class="buttons">
+        <button class="act" type="button" data-example="H2O">H2O</button>
+        <button class="act" type="button" data-example="Ca(OH)2">Ca(OH)2</button>
+        <button class="act" type="button" data-example="C6H12O6">C6H12O6</button>
+        <button class="act" type="button" data-example="Fe2(SO4)3">Fe2(SO4)3</button>
+      </div>
+      <div class="result" id="molarResult" aria-live="polite"></div>
+    </div>
+    <div class="grid" aria-label="準備中の化学計算ツール">
+      <div class="card"><span class="tag soon">準備中</span><h3>希釈計算</h3><p>C1V1=C2V2。原液量と溶媒量を出す。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>溶液調製</h3><p>目的濃度・体積から必要な溶質量（g）を出す。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>濃度換算</h3><p>mol/L・質量%・ppm・mol/kgの相互換算。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>pH計算</h3><p>強酸・強塩基・弱酸（Ka入力）のpHと近似の明記。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>収率計算</h3><p>理論収量・実収量・収率%、制限試薬の判定。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>緩衝液計算</h3><p>Henderson–Hasselbalchで配合比を出す。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>気体の状態方程式</h3><p>PV=nRTの4変数ソルバー。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>浸透圧計算</h3><p>π=cRT。浸透圧シミュレーターと相互リンク予定。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>当量・規定度換算</h3><p>滴定まわりの換算。</p></div>
+    </div>
+  </section>
+
+  <!-- 実験プロトコル -->
+  <section class="panel" id="panel-protocol" role="tabpanel" aria-labelledby="tab-protocol">
+    <div class="tool">
+      <span class="tag">公開中 v0.1</span>
+      <h2>重合レシピ計算</h2>
+      <div class="row">
+        <label for="monomer">モノマー</label>
+        <select id="monomer">
+          <option value="104.15" selected>スチレン（104.15 g/mol）</option>
+          <option value="100.12">MMA（100.12 g/mol）</option>
+          <option value="86.09">酢酸ビニル（86.09 g/mol）</option>
+          <option value="71.08">アクリルアミド（71.08 g/mol）</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="monomerG">モノマー量（g）</label>
+        <input id="monomerG" type="number" value="10" min="0" step="any">
+      </div>
+      <div class="row">
+        <label for="initiator">開始剤</label>
+        <select id="initiator">
+          <option value="164.21" selected>AIBN（164.21 g/mol）</option>
+          <option value="242.23">BPO（242.23 g/mol）</option>
+          <option value="270.32">KPS（270.32 g/mol）</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="initiatorMolPct">開始剤比（モノマーに対する mol%）</label>
+        <input id="initiatorMolPct" type="number" value="1" min="0" step="any">
+        <p class="hint">例: 1 mol% ならモノマー100 molに対して開始剤1 mol。</p>
+      </div>
+      <div class="row">
+        <label for="solventRatio">溶媒量（モノマー1 gあたり mL、任意）</label>
+        <input id="solventRatio" type="number" value="2" min="0" step="any">
+      </div>
+      <div class="result" id="recipeResult" aria-live="polite"></div>
+      <p class="hint">計算過程を表示します。実際の秤量前に、自分の実験条件と照らして確認してください。</p>
+    </div>
+    <div class="grid" aria-label="準備中の実験プロトコルツール">
+      <div class="card"><span class="tag soon">準備中</span><h3>当量表メーカー</h3><p>基質を基準に各試薬の当量・mmol・g・mLを表にする。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>スケールアップ／ダウン</h3><p>既存レシピの倍率変更で全試薬量を再計算。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>溶液調製レシピ</h3><p>目標濃度・体積から溶質量と希釈手順（段階希釈含む）。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>収率・転化率計算</h3><p>理論収量、実収量、回収率をまとめて出す。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>緩衝液レシピ</h3><p>pHと濃度から2成分の混合比を出す。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>抽出・洗浄の溶媒量目安</h3><p>スケールに応じた分液・洗浄回数と量。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>カラム溶媒計算</h3><p>シリカ量・溶媒組成・フラクション数の目安。</p></div>
+    </div>
+  </section>
+
+  <!-- TOEIC単語 -->
+  <section class="panel" id="panel-toeic" role="tabpanel" aria-labelledby="tab-toeic">
+    <div class="tool">
+      <span class="tag">公開中 v0.1</span>
+      <h2>単語クイズ（500点への単語帳）</h2>
+      <p class="sub" id="quizStatus">全24語から10問出題します。</p>
+      <div id="quizArea"></div>
+      <div class="buttons">
+        <button class="act primary" type="button" id="quizStart">クイズ開始</button>
+      </div>
+      <p class="hint">単語と訳義は一般的な頻出語の範囲で、問題は自作です。TOEICはETSの登録商標で、このページは公式・公認のものではありません。</p>
+    </div>
+    <div class="grid" aria-label="準備中のTOEICツール">
+      <div class="card"><span class="tag soon">準備中</span><h3>単語1,000語</h3><p>自作例文付き。間違えた語の復習キュー付き。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>Part5形式の問題</h3><p>自作300問。品詞・時制・前置詞・接続詞・語彙の分野別。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>聞き取り問題</h3><p>ブラウザ内蔵の音声合成で読み上げる短文聞き取り100問。</p></div>
+      <div class="card"><span class="tag soon">準備中</span><h3>今日の10問</h3><p>復習キュー優先＋新規で、1日5分の型にする。</p></div>
+    </div>
+  </section>
+
+  <section class="explain">
+    <p><strong>このページについて：</strong>化学計算（プロジェクト25）・実験プロトコル（26）・TOEIC単語（27）を1ページにまとめた v0.1 です。各カテゴリの1本目が動いていて、残りは準備中カードの順に増やしていく想定です。</p>
+    <p class="simplify"><strong>注意：</strong>原子量は標準原子量の代表値を使っています。同位体組成で値が変わる元素は範囲の中央付近の値です。重合レシピの「理論重合度」は転化率100%・開始剤効率100%と仮定した単純な比 [M]/[I] で、実際の分子量とは一致しません。計算結果は実験前に必ず自分の条件で検算してください。</p>
+  </section>
+
+  <nav class="sim-nav">シミュレーター:<a href="./radical-polymerization.html">ラジカル重合</a><a href="./crystallization.html">結晶化</a><a href="./emulsion.html">乳化</a><a href="./diffusion.html">分子運動と拡散</a><a href="./osmosis.html">浸透圧</a><a href="./index.html">一覧へ戻る</a></nav>
+  <footer><span class="mascot-slot"><img src="data:image/png;base64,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" alt="" width="28" style="vertical-align:-8px;margin-right:6px"></span>理系のムダヅ貝｜ツール集 v0.1</footer>
+</main>
+
+<script>
+"use strict";
+/*MODEL_START*/
+/* モル質量: 化学式パーサ（括弧・水和物対応） */
+const ATOMIC_WEIGHTS = {
+  H:1.008, He:4.003, Li:6.94, Be:9.012, B:10.81, C:12.011, N:14.007, O:15.999,
+  F:18.998, Ne:20.180, Na:22.990, Mg:24.305, Al:26.982, Si:28.085, P:30.974,
+  S:32.06, Cl:35.45, K:39.098, Ca:40.078, Cr:51.996, Mn:54.938, Fe:55.845,
+  Co:58.933, Ni:58.693, Cu:63.546, Zn:65.38, Br:79.904, Ag:107.87, I:126.90,
+  Ba:137.33, Pb:207.2, Sn:118.71, Au:196.97, Hg:200.59, Pt:195.08, Ti:47.867,
+  V:50.942, W:183.84, Mo:95.95, Se:78.971, As:74.922, Cd:112.41, Sr:87.62
+};
+function parseFormula(formula){
+  const s = String(formula).trim().replace(/\s+/g, "");
+  if (!s) throw new Error("化学式を入力してください");
+  // 水和物: CuSO4·5H2O / CuSO4.5H2O / CuSO4*5H2O
+  const parts = s.split(/[·.*]/);
+  const total = {};
+  for (const part of parts){
+    if (!part) throw new Error("化学式の形式が正しくありません");
+    let i = 0, coeff = 1;
+    const lead = part.match(/^\d+/);
+    if (lead && parts.length > 1){ coeff = parseInt(lead[0], 10); i = lead[0].length; }
+    const counts = parseGroup(part, i);
+    if (counts.next !== part.length) throw new Error("化学式の形式が正しくありません: " + part);
+    for (const el in counts.map) total[el] = (total[el] || 0) + counts.map[el] * coeff;
+  }
+  return total;
+}
+function parseGroup(s, start){
+  const map = {};
+  let i = start;
+  while (i < s.length){
+    const ch = s[i];
+    if (ch === ")" || ch === "]" || ch === "}") break;
+    if (ch === "(" || ch === "[" || ch === "{"){
+      const close = ch === "(" ? ")" : ch === "[" ? "]" : "}";
+      const inner = parseGroup(s, i + 1);
+      if (s[inner.next] !== close) throw new Error("括弧が閉じていません");
+      i = inner.next + 1;
+      let num = "";
+      while (i < s.length && /\d/.test(s[i])) num += s[i++];
+      const mult = num ? parseInt(num, 10) : 1;
+      for (const el in inner.map) map[el] = (map[el] || 0) + inner.map[el] * mult;
+    } else if (/[A-Z]/.test(ch)){
+      let el = ch; i++;
+      if (i < s.length && /[a-z]/.test(s[i])) el += s[i++];
+      if (!(el in ATOMIC_WEIGHTS)) throw new Error("未対応の元素記号です: " + el);
+      let num = "";
+      while (i < s.length && /\d/.test(s[i])) num += s[i++];
+      map[el] = (map[el] || 0) + (num ? parseInt(num, 10) : 1);
+    } else {
+      throw new Error("化学式の形式が正しくありません: " + s);
+    }
+  }
+  return {map, next: i};
+}
+function molarMass(formula){
+  const counts = parseFormula(formula);
+  let mass = 0;
+  const rows = [];
+  for (const el in counts){
+    const sub = ATOMIC_WEIGHTS[el] * counts[el];
+    mass += sub;
+    rows.push({el, n: counts[el], atomic: ATOMIC_WEIGHTS[el], sub});
+  }
+  rows.sort((a, b) => b.sub - a.sub);
+  return {mass, rows};
+}
+/* 重合レシピ */
+function polymerRecipe(monomerMW, monomerG, initiatorMW, initiatorMolPct, solventRatio){
+  if (!(monomerMW > 0) || !(monomerG > 0) || !(initiatorMW > 0) || !(initiatorMolPct >= 0))
+    throw new Error("正の数値を入力してください");
+  const monomerMol = monomerG / monomerMW;
+  const initiatorMol = monomerMol * initiatorMolPct / 100;
+  const initiatorG = initiatorMol * initiatorMW;
+  return {
+    monomerMol, monomerMmol: monomerMol * 1000,
+    initiatorMol, initiatorMmol: initiatorMol * 1000, initiatorG,
+    initiatorMg: initiatorG * 1000,
+    solventMl: solventRatio > 0 ? monomerG * solventRatio : 0,
+    theoreticalDP: initiatorMol > 0 ? monomerMol / initiatorMol : Infinity
+  };
+}
+/* 単語クイズ（自作の頻出語24語） */
+const WORDS = [
+  ["available","利用できる","adj."],["require","必要とする","v."],["provide","提供する","v."],
+  ["approximately","およそ","adv."],["participate","参加する","v."],["determine","決定する","v."],
+  ["increase","増加する","v."],["employee","従業員","n."],["schedule","予定・日程","n."],
+  ["confirm","確認する","v."],["receive","受け取る","v."],["deliver","配達する","v."],
+  ["purchase","購入する","v."],["equipment","設備・機器","n."],["department","部門","n."],
+  ["experience","経験","n."],["information","情報","n."],["opportunity","機会","n."],
+  ["recently","最近","adv."],["include","含む","v."],["additional","追加の","adj."],
+  ["efficient","効率的な","adj."],["responsible","責任がある","adj."],["immediately","すぐに","adv."]
+];
+function makeQuiz(rng, n){
+  const idx = WORDS.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--){
+    const j = Math.floor(rng() * (i + 1));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  return idx.slice(0, n).map(i => {
+    const others = idx.filter(k => k !== i).slice(0, 3);
+    const choices = [i, ...others];
+    for (let a = choices.length - 1; a > 0; a--){
+      const b = Math.floor(rng() * (a + 1));
+      [choices[a], choices[b]] = [choices[b], choices[a]];
+    }
+    return {word: WORDS[i][0], pos: WORDS[i][2], answer: WORDS[i][1],
+            choices: choices.map(k => WORDS[k][1])};
+  });
+}
+/*MODEL_END*/
+
+const $ = id => document.getElementById(id);
+function fmt(x, digits){
+  if (!isFinite(x)) return "—";
+  return x.toLocaleString("ja-JP", {maximumFractionDigits: digits});
+}
+/* タブ切替 */
+document.querySelectorAll(".tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", "false"));
+    btn.setAttribute("aria-selected", "true");
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    $(btn.dataset.panel).classList.add("active");
+  });
+});
+/* モル質量 */
+function updateMolar(){
+  const out = $("molarResult");
+  try {
+    const {mass, rows} = molarMass($("formula").value);
+    out.innerHTML = '<div class="k">モル質量</div><div class="big">' + fmt(mass, 3) + ' g/mol</div>' +
+      '<table><tr><th>元素</th><th>個数</th><th>原子量</th><th>小計</th></tr>' +
+      rows.map(r => "<tr><td>" + r.el + "</td><td>" + r.n + "</td><td>" + r.atomic +
+        "</td><td>" + fmt(r.sub, 3) + "</td></tr>").join("") + "</table>";
+  } catch (e) {
+    out.innerHTML = '<span class="error">' + e.message + "</span>";
+  }
+}
+$("formula").addEventListener("input", updateMolar);
+document.querySelectorAll("[data-example]").forEach(b =>
+  b.addEventListener("click", () => { $("formula").value = b.dataset.example; updateMolar(); }));
+updateMolar();
+/* 重合レシピ */
+function updateRecipe(){
+  const out = $("recipeResult");
+  try {
+    const r = polymerRecipe(parseFloat($("monomer").value), parseFloat($("monomerG").value),
+      parseFloat($("initiator").value), parseFloat($("initiatorMolPct").value),
+      parseFloat($("solventRatio").value));
+    const initLabel = $("initiator").selectedOptions[0].textContent.split("（")[0];
+    const monoLabel = $("monomer").selectedOptions[0].textContent.split("（")[0];
+    out.innerHTML = '<table><tr><th>成分</th><th>物質量</th><th>必要量</th></tr>' +
+      "<tr><td>" + monoLabel + "</td><td>" + fmt(r.monomerMmol, 2) + " mmol</td><td>" +
+        fmt(parseFloat($("monomerG").value), 3) + " g</td></tr>" +
+      "<tr><td>" + initLabel + "</td><td>" + fmt(r.initiatorMmol, 3) + " mmol</td><td>" +
+        (r.initiatorMg < 1000 ? fmt(r.initiatorMg, 1) + " mg" : fmt(r.initiatorG, 3) + " g") + "</td></tr>" +
+      (r.solventMl > 0 ? "<tr><td>溶媒</td><td>—</td><td>" + fmt(r.solventMl, 1) + " mL</td></tr>" : "") +
+      "</table>" +
+      '<p class="hint">理論重合度 [M]/[I] ≈ ' + fmt(r.theoreticalDP, 0) +
+      "（転化率100%・開始剤効率100%と仮定した目安。実際の分子量とは一致しません）</p>";
+  } catch (e) {
+    out.innerHTML = '<span class="error">' + e.message + "</span>";
+  }
+}
+["monomer","monomerG","initiator","initiatorMolPct","solventRatio"].forEach(id =>
+  $(id).addEventListener("input", updateRecipe));
+updateRecipe();
+/* 単語クイズ */
+let quiz = [], quizPos = 0, quizScore = 0, quizAnswered = false;
+function renderQuiz(){
+  const area = $("quizArea"), status = $("quizStatus");
+  if (quizPos >= quiz.length){
+    status.textContent = "終了。スコア " + quizScore + " / " + quiz.length;
+    area.innerHTML = '<div class="result"><div class="k">スコア</div><div class="big">' +
+      quizScore + " / " + quiz.length + "</div></div>";
+    $("quizStart").textContent = "もう一度";
+    return;
+  }
+  const q = quiz[quizPos];
+  quizAnswered = false;
+  status.textContent = (quizPos + 1) + " / " + quiz.length + " 問目（正解 " + quizScore + "）";
+  area.innerHTML = '<p class="quiz-word">' + q.word + '</p><p class="quiz-pos">' + q.pos + "</p>" +
+    '<div class="choices">' + q.choices.map(c =>
+      '<button type="button" data-choice="' + c + '">' + c + "</button>").join("") + "</div>" +
+    '<p class="hint" id="quizFeedback"></p>';
+  area.querySelectorAll("[data-choice]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const ok = btn.dataset.choice === q.answer;
+      if (ok) quizScore++;
+      btn.classList.add(ok ? "correct" : "wrong");
+      area.querySelectorAll("[data-choice]").forEach(b => {
+        if (b.dataset.choice === q.answer) b.classList.add("correct");
+      });
+      $("quizFeedback").textContent = ok ? "正解。" : "不正解。正解は「" + q.answer + "」。";
+      const next = document.createElement("button");
+      next.className = "act primary"; next.type = "button";
+      next.textContent = quizPos + 1 >= quiz.length ? "結果を見る" : "次の問題";
+      next.style.marginTop = "12px"; next.style.width = "100%";
+      next.addEventListener("click", () => { quizPos++; renderQuiz(); });
+      area.appendChild(next);
+    });
+  });
+}
+$("quizStart").addEventListener("click", () => {
+  quiz = makeQuiz(Math.random, 10); quizPos = 0; quizScore = 0;
+  $("quizStart").textContent = "最初からやり直す";
+  renderQuiz();
+});
+</script>
+</body>
+</html>
