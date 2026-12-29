@@ -85,12 +85,51 @@
   .tool,.card{scroll-margin-top:96px}
   @keyframes jumpFlash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
   .jump-highlight{animation:jumpFlash 1.6s ease-out;border-color:var(--accent)!important}
+
+  /* ===== 1画面1ツール レイアウト ===== */
+  main{max-width:1180px;padding-top:12px}
+  .banner{width:100%;height:84px;object-fit:cover;object-position:right center;border-radius:14px;margin:4px 0 10px;display:block}
+  .layout{display:grid;grid-template-columns:248px 1fr;gap:16px;align-items:start}
+  .sidenav{position:sticky;top:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;max-height:calc(100vh - 24px);overflow:auto}
+  .sidenav input[type=search]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:#0b1220;color:var(--text);font-size:1rem}
+  .nav-cat{font-size:.78rem;font-weight:700;color:var(--accent2);letter-spacing:.06em;margin:14px 2px 6px}
+  .nav-cat:first-of-type{margin-top:10px}
+  .nav-list{display:flex;flex-direction:column;gap:6px}
+  .nav-list button{text-align:left;padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:#0b1220;color:var(--text);font-size:.97rem;font-weight:600;cursor:pointer;min-height:44px}
+  .nav-list button:hover{border-color:var(--accent2)}
+  .nav-list button[aria-current="true"]{background:var(--accent);color:#1c1917;border-color:var(--accent)}
+  .sidenav details{margin-top:14px;border-top:1px dashed var(--border);padding-top:10px}
+  .sidenav summary{cursor:pointer;color:var(--muted);font-size:.88rem;font-weight:600}
+  .soon-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .soon-list button{padding:6px 10px;border-radius:999px;border:1px dashed var(--border);background:transparent;color:var(--muted);font-size:.82rem;cursor:pointer}
+  .stage{min-width:0}
+  .stage .tool{margin-top:0;display:none}
+  .stage .tool.active{display:block}
+  .stage .grid{display:none}
+  .soon-placeholder{display:none;background:var(--card);border:1px dashed var(--border);border-radius:14px;padding:28px 20px;text-align:center;color:var(--muted)}
+  .soon-placeholder.active{display:block}
+  .soon-placeholder h2{color:var(--text)}
+  .tabs{display:none}
+  .quickjump{display:none}
+  .explain{margin-top:16px}
+  @media(max-width:820px){
+    .layout{grid-template-columns:1fr;gap:10px}
+    .sidenav{position:sticky;top:0;z-index:10;max-height:none;overflow:visible;padding:10px}
+    .nav-cat{display:none}
+    .nav-list{flex-direction:row;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+    .nav-list button{white-space:nowrap;flex:0 0 auto}
+    .sidenav details{margin-top:8px;padding-top:6px}
+    .banner{height:56px}
+    h1{font-size:1.3rem}
+  }
   @media print{
     body{background:#fff;color:#111;font-size:12pt}
     main{max-width:none;padding:0}
-    .tabs,.quickjump,.sim-nav,footer,.no-print,#panel-chem,#panel-toeic,.explain,.grid{display:none!important}
+    .tabs,.quickjump,.sim-nav,footer,.no-print,#panel-chem,#panel-toeic,.explain,.grid,.sidenav,.banner,.soon-placeholder{display:none!important}
     .panel{display:none!important}
     #panel-protocol{display:block!important}
+    .layout{display:block}
+    #polymerization{display:block!important}
     .tool{background:#fff;border:none;padding:0;margin:0}
     .result{background:#fff;border:1px solid #999;color:#111}
     th,td{border-bottom:1px solid #bbb}
@@ -105,17 +144,10 @@
 <main>
   <p class="sub no-print"><a href="./index.html">← 化学シミュレーター集</a></p>
   <h1>ツール集</h1>
-  <img class="no-print" src="./banner.jpg" alt="実験台のモカ" style="width:100%;height:auto;border-radius:16px;margin:8px 0 4px">
-  <p class="sub">化学計算・実験プロトコル・TOEIC単語をタブで切り替え。研究室で毎日使う計算を、入力した瞬間に結果が出る形にしています。</p>
+  <img class="banner no-print" src="./banner.jpg" alt="実験台のモカ">
+  <p class="sub">左の一覧（スマホでは上）からツールを選ぶと、その計算だけが表示されます。</p>
 
 
-  <section class="quickjump no-print" aria-label="クイックジャンプ">
-    <h2>したい計算にすぐ飛ぶ</h2>
-    <p class="sub" style="margin:0">名前で探すか、下のボタンから選んでください。準備中のものも含みます。</p>
-    <input type="search" id="jumpSearch" placeholder="例: 希釈、pH、重合、単語" aria-label="ツール名で検索" autocomplete="off">
-    <div class="jump-chips" id="jumpChips"></div>
-    <p class="hint" id="jumpStatus" aria-live="polite"></p>
-  </section>
 
   <div class="tabs" role="tablist" aria-label="カテゴリ選択">
     <button type="button" role="tab" id="tab-chem" aria-selected="true" aria-controls="panel-chem" data-panel="panel-chem">化学計算</button>
@@ -123,6 +155,19 @@
     <button type="button" role="tab" id="tab-toeic" aria-selected="false" aria-controls="panel-toeic" data-panel="panel-toeic">TOEIC単語</button>
   </div>
 
+
+  <div class="layout">
+  <aside class="sidenav no-print" aria-label="ツール一覧">
+    <input type="search" id="jumpSearch" placeholder="検索: 希釈、pH、重合…" aria-label="ツール名で検索" autocomplete="off">
+    <div id="navList"></div>
+    <details id="soonDetails">
+      <summary>準備中のツール</summary>
+      <div class="soon-list" id="soonList"></div>
+    </details>
+    <p class="hint" id="jumpStatus" aria-live="polite"></p>
+  </aside>
+  <div class="stage">
+  <div class="soon-placeholder" id="soonPlaceholder"><span class="tag soon">準備中</span><h2 id="soonTitle"></h2><p id="soonDesc"></p></div>
   <!-- 化学計算 -->
   <section class="panel active" id="panel-chem" role="tabpanel" aria-labelledby="tab-chem">
     <div class="tool" id="molar-mass">
@@ -327,6 +372,9 @@
       <div class="card" id="toeic-daily"><span class="tag soon">準備中</span><h3>今日の10問</h3><p>復習キュー優先＋新規で、1日5分の型にする。</p></div>
     </div>
   </section>
+
+  </div>
+  </div>
 
   <section class="explain">
     <p><strong>このページについて：</strong>化学計算（プロジェクト25）・実験プロトコル（26）・TOEIC単語（27）を1ページにまとめたツール集です。入力はこの端末内だけで処理され、履歴もこの端末のブラウザにのみ保存されます。</p>
@@ -568,71 +616,110 @@ function toolById(id){ return TOOLS.find(t => t.id === id) || null; }
 function setHash(h){
   if (location.hash !== "#" + h) history.replaceState(null, "", "#" + h);
 }
+let currentToolId = null;
 function activatePanel(panelId){
   document.querySelectorAll(".tabs button").forEach(b =>
     b.setAttribute("aria-selected", b.dataset.panel === panelId ? "true" : "false"));
   document.querySelectorAll(".panel").forEach(p =>
     p.classList.toggle("active", p.id === panelId));
 }
-function jumpTo(id, opts){
+/* 1画面1ツール: 選んだツールだけ表示する */
+function showTool(id, opts){
   const tool = toolById(id);
-  const el = document.getElementById(id);
-  if (!tool || !el) return false;
+  if (!tool) return false;
+  currentToolId = id;
   activatePanel(tool.panel);
+  document.querySelectorAll(".stage .tool").forEach(el =>
+    el.classList.toggle("active", el.id === id && !tool.soon));
+  const ph = $("soonPlaceholder");
+  if (tool.soon){
+    const card = document.getElementById(id);
+    $("soonTitle").textContent = tool.name;
+    const desc = card ? card.querySelector("p") : null;
+    $("soonDesc").textContent = desc ? desc.textContent : "このツールは準備中です。";
+    ph.classList.add("active");
+  } else {
+    ph.classList.remove("active");
+  }
+  document.querySelectorAll("#navList button").forEach(b =>
+    b.setAttribute("aria-current", b.dataset.tool === id ? "true" : "false"));
   if (!opts || opts.updateHash !== false) setHash(id);
-  el.scrollIntoView({behavior: (opts && opts.instant) ? "auto" : "smooth", block: "start"});
-  el.classList.remove("jump-highlight");
-  void el.offsetWidth;
-  el.classList.add("jump-highlight");
-  setTimeout(() => el.classList.remove("jump-highlight"), 1700);
+  if (opts && opts.scroll){
+    document.querySelector(".stage").scrollIntoView({behavior:"smooth", block:"start"});
+  }
   $("jumpStatus").textContent = tool.soon
     ? "「" + tool.name + "」は準備中です。"
-    : "「" + tool.name + "」へ移動しました。";
+    : "「" + tool.name + "」を表示中。";
   return true;
 }
-function renderChips(){
-  const list = filterTools($("jumpSearch").value);
-  const wrap = $("jumpChips");
-  wrap.innerHTML = "";
-  list.forEach(t => {
+function jumpTo(id, opts){ return showTool(id, opts); }
+const CAT_LABEL = {"panel-chem":"化学計算", "panel-protocol":"実験プロトコル", "panel-toeic":"TOEIC単語"};
+function renderNav(){
+  const q = $("jumpSearch").value;
+  const list = filterTools(q);
+  const wrap = $("navList"), soonWrap = $("soonList");
+  wrap.innerHTML = ""; soonWrap.innerHTML = "";
+  let lastPanel = null, navCount = 0;
+  list.filter(t => !t.soon).forEach(t => {
+    if (t.panel !== lastPanel){
+      lastPanel = t.panel;
+      const h = document.createElement("div");
+      h.className = "nav-cat"; h.textContent = CAT_LABEL[t.panel] || t.cat;
+      wrap.appendChild(h);
+      const g = document.createElement("div");
+      g.className = "nav-list"; g.dataset.panel = t.panel;
+      wrap.appendChild(g);
+    }
     const b = document.createElement("button");
-    b.type = "button";
-    if (t.soon) b.className = "soon";
-    b.innerHTML = '<span class="cat"></span>';
-    b.querySelector(".cat").textContent = t.cat;
-    b.appendChild(document.createTextNode(t.name + (t.soon ? "（準備中）" : "")));
-    b.addEventListener("click", () => jumpTo(t.id));
-    wrap.appendChild(b);
+    b.type = "button"; b.dataset.tool = t.id;
+    b.setAttribute("aria-current", t.id === currentToolId ? "true" : "false");
+    b.textContent = t.name;
+    b.addEventListener("click", () => showTool(t.id, {scroll: window.innerWidth <= 820}));
+    wrap.lastChild.appendChild(b);
+    navCount++;
   });
-  if (!list.length) $("jumpStatus").textContent = "該当するツールがありません。";
-  else if ($("jumpSearch").value.trim()) $("jumpStatus").textContent = list.length + "件見つかりました。";
-  else $("jumpStatus").textContent = "";
+  list.filter(t => t.soon).forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = t.name;
+    b.addEventListener("click", () => showTool(t.id, {scroll: window.innerWidth <= 820}));
+    soonWrap.appendChild(b);
+  });
+  if (q.trim()){
+    $("soonDetails").open = list.some(t => t.soon);
+    $("jumpStatus").textContent = list.length ? list.length + "件見つかりました。" : "該当するツールがありません。";
+  } else if (!currentToolId) {
+    $("jumpStatus").textContent = "";
+  }
 }
-$("jumpSearch").addEventListener("input", renderChips);
+function renderChips(){ renderNav(); }
+$("jumpSearch").addEventListener("input", renderNav);
 $("jumpSearch").addEventListener("keydown", e => {
   if (e.key === "Enter"){
     const list = filterTools($("jumpSearch").value);
-    if (list.length) jumpTo(list[0].id);
+    if (list.length) showTool(list[0].id, {scroll: window.innerWidth <= 820});
   }
 });
-renderChips();
-/* タブ切替 */
+/* カテゴリタブ（非表示だが互換用）: そのカテゴリの先頭ツールを表示 */
 document.querySelectorAll(".tabs button").forEach(btn => {
   btn.addEventListener("click", () => {
-    activatePanel(btn.dataset.panel);
-    setHash(PANEL_HASH[btn.dataset.panel]);
+    const first = TOOLS.find(t => t.panel === btn.dataset.panel && !t.soon);
+    if (first) showTool(first.id);
   });
 });
 /* URLハッシュで直接開く／戻る・進むに対応 */
-function applyHash(instant){
+function applyHash(){
   const h = decodeURIComponent(location.hash.replace(/^#/, ""));
-  if (!h) return;
-  if (toolById(h)){ jumpTo(h, {instant: !!instant, updateHash: false}); return; }
+  if (h && toolById(h)){ showTool(h, {updateHash: false}); return true; }
   const panelId = Object.keys(PANEL_HASH).find(k => PANEL_HASH[k] === h);
-  if (panelId) activatePanel(panelId);
+  if (panelId){
+    const first = TOOLS.find(t => t.panel === panelId && !t.soon);
+    if (first){ showTool(first.id, {updateHash: false}); return true; }
+  }
+  return false;
 }
-window.addEventListener("hashchange", () => applyHash(false));
-applyHash(true);
+window.addEventListener("hashchange", applyHash);
+renderNav();
+if (!applyHash()) showTool("molar-mass", {updateHash: false});
 /* ===== モル質量 ===== */
 function formulaHtml(s){
   return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")
