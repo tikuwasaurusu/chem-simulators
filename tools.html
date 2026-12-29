@@ -72,10 +72,23 @@
   .sim-nav a{color:var(--accent2);margin:0 8px;white-space:nowrap}
   footer{color:var(--muted);font-size:.84rem;text-align:center;padding:20px 8px}
   .print-only{display:none}
+
+  .quickjump{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:14px}
+  .quickjump h2{margin:0 0 4px}
+  .quickjump input[type=search]{width:100%;padding:13px;border-radius:10px;border:1px solid var(--border);background:#0b1220;color:var(--text);font-size:1.05rem;margin-top:8px}
+  .jump-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .jump-chips button{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--border);background:#0b1220;color:var(--text);font-size:.96rem;font-weight:600;cursor:pointer}
+  .jump-chips button:hover{border-color:var(--accent2)}
+  .jump-chips button.soon{border-style:dashed;color:var(--muted);font-weight:500}
+  .jump-chips button .cat{color:var(--accent2);font-size:.78rem;font-weight:700;margin-right:6px}
+  .jump-chips button.soon .cat{color:var(--muted)}
+  .tool,.card{scroll-margin-top:96px}
+  @keyframes jumpFlash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+  .jump-highlight{animation:jumpFlash 1.6s ease-out;border-color:var(--accent)!important}
   @media print{
     body{background:#fff;color:#111;font-size:12pt}
     main{max-width:none;padding:0}
-    .tabs,.sim-nav,footer,.no-print,#panel-chem,#panel-toeic,.explain,.grid{display:none!important}
+    .tabs,.quickjump,.sim-nav,footer,.no-print,#panel-chem,#panel-toeic,.explain,.grid{display:none!important}
     .panel{display:none!important}
     #panel-protocol{display:block!important}
     .tool{background:#fff;border:none;padding:0;margin:0}
@@ -95,6 +108,15 @@
   <img class="no-print" src="./banner.jpg" alt="実験台のモカ" style="width:100%;height:auto;border-radius:16px;margin:8px 0 4px">
   <p class="sub">化学計算・実験プロトコル・TOEIC単語をタブで切り替え。研究室で毎日使う計算を、入力した瞬間に結果が出る形にしています。</p>
 
+
+  <section class="quickjump no-print" aria-label="クイックジャンプ">
+    <h2>したい計算にすぐ飛ぶ</h2>
+    <p class="sub" style="margin:0">名前で探すか、下のボタンから選んでください。準備中のものも含みます。</p>
+    <input type="search" id="jumpSearch" placeholder="例: 希釈、pH、重合、単語" aria-label="ツール名で検索" autocomplete="off">
+    <div class="jump-chips" id="jumpChips"></div>
+    <p class="hint" id="jumpStatus" aria-live="polite"></p>
+  </section>
+
   <div class="tabs" role="tablist" aria-label="カテゴリ選択">
     <button type="button" role="tab" id="tab-chem" aria-selected="true" aria-controls="panel-chem" data-panel="panel-chem">化学計算</button>
     <button type="button" role="tab" id="tab-protocol" aria-selected="false" aria-controls="panel-protocol" data-panel="panel-protocol">実験プロトコル</button>
@@ -103,7 +125,7 @@
 
   <!-- 化学計算 -->
   <section class="panel active" id="panel-chem" role="tabpanel" aria-labelledby="tab-chem">
-    <div class="tool">
+    <div class="tool" id="molar-mass">
       <span class="tag">モル質量</span>
       <h2>モル質量・元素組成</h2>
       <div class="row">
@@ -134,7 +156,7 @@
       </div>
     </div>
 
-    <div class="tool">
+    <div class="tool" id="dilution">
       <span class="tag">希釈</span>
       <h2>希釈計算 C<sub>1</sub>V<sub>1</sub> = C<sub>2</sub>V<sub>2</sub></h2>
       <p class="sub">4つのうち3つを入れると、残り1つを解きます。空欄が求める値です。</p>
@@ -156,7 +178,7 @@
       <p class="hint">溶媒量は「最終体積までメスアップ」が原則です。表示する差し引き量は体積加成を仮定した目安で、混合で体積が変わる系ではメスフラスコで合わせてください。</p>
     </div>
 
-    <div class="tool">
+    <div class="tool" id="solution">
       <span class="tag">溶液調製</span>
       <h2>溶液調製（秤量計算）</h2>
       <div class="cols">
@@ -180,7 +202,7 @@
       <div class="buttons"><button class="act" type="button" id="copyPrep">結果をコピー</button></div>
     </div>
 
-    <div class="tool">
+    <div class="tool" id="concentration">
       <span class="tag">濃度換算</span>
       <h2>濃度換算</h2>
       <div class="cols3">
@@ -206,17 +228,17 @@
     </div>
 
     <div class="grid" aria-label="準備中の化学計算ツール">
-      <div class="card"><span class="tag soon">準備中</span><h3>pH計算</h3><p>強酸・強塩基・弱酸（Ka入力）のpHと近似の明記。</p></div>
-      <div class="card"><span class="tag soon">準備中</span><h3>収率計算</h3><p>理論収量・実収量・収率%、制限試薬の判定。</p></div>
-      <div class="card"><span class="tag soon">準備中</span><h3>緩衝液計算</h3><p>Henderson–Hasselbalchで配合比を出す。</p></div>
-      <div class="card"><span class="tag soon">準備中</span><h3>気体の状態方程式</h3><p>PV=nRTの4変数ソルバー。</p></div>
-      <div class="card"><span class="tag soon">準備中</span><h3>当量・規定度換算</h3><p>滴定まわりの換算。</p></div>
+      <div class="card" id="ph"><span class="tag soon">準備中</span><h3>pH計算</h3><p>強酸・強塩基・弱酸（Ka入力）のpHと近似の明記。</p></div>
+      <div class="card" id="yield"><span class="tag soon">準備中</span><h3>収率計算</h3><p>理論収量・実収量・収率%、制限試薬の判定。</p></div>
+      <div class="card" id="buffer"><span class="tag soon">準備中</span><h3>緩衝液計算</h3><p>Henderson–Hasselbalchで配合比を出す。</p></div>
+      <div class="card" id="gas-law"><span class="tag soon">準備中</span><h3>気体の状態方程式</h3><p>PV=nRTの4変数ソルバー。</p></div>
+      <div class="card" id="normality"><span class="tag soon">準備中</span><h3>当量・規定度換算</h3><p>滴定まわりの換算。</p></div>
     </div>
   </section>
 
   <!-- 実験プロトコル -->
   <section class="panel" id="panel-protocol" role="tabpanel" aria-labelledby="tab-protocol">
-    <div class="tool">
+    <div class="tool" id="polymerization">
       <span class="tag">重合レシピ</span>
       <h2>重合レシピ計算</h2>
       <p class="print-only" id="printSummary"></p>
@@ -278,17 +300,17 @@
       <p class="hint">理論重合度は転化率100%・開始剤効率100%と仮定した単純な比 [M]/[I] です。実際の分子量は開始剤効率・連鎖移動・停止様式で変わります。秤量前に自分の条件で検算してください。</p>
     </div>
     <div class="grid" aria-label="準備中の実験プロトコルツール">
-      <div class="card"><span class="tag soon">準備中</span><h3>当量表メーカー</h3><p>基質を基準に各試薬の当量・mmol・g・mLを表にする。</p></div>
-      <div class="card"><span class="tag soon">準備中</span><h3>収率・転化率計算</h3><p>理論収量、実収量、回収率をまとめて出す。</p></div>
-      <div class="card"><span class="tag soon">準備中</span><h3>緩衝液レシピ</h3><p>pHと濃度から2成分の混合比を出す。</p></div>
-      <div class="card"><span class="tag soon">準備中</span><h3>抽出・洗浄の溶媒量目安</h3><p>スケールに応じた分液・洗浄回数と量。</p></div>
-      <div class="card"><span class="tag soon">準備中</span><h3>カラム溶媒計算</h3><p>シリカ量・溶媒組成・フラクション数の目安。</p></div>
+      <div class="card" id="equivalents"><span class="tag soon">準備中</span><h3>当量表メーカー</h3><p>基質を基準に各試薬の当量・mmol・g・mLを表にする。</p></div>
+      <div class="card" id="yield-conversion"><span class="tag soon">準備中</span><h3>収率・転化率計算</h3><p>理論収量、実収量、回収率をまとめて出す。</p></div>
+      <div class="card" id="buffer-recipe"><span class="tag soon">準備中</span><h3>緩衝液レシピ</h3><p>pHと濃度から2成分の混合比を出す。</p></div>
+      <div class="card" id="extraction"><span class="tag soon">準備中</span><h3>抽出・洗浄の溶媒量目安</h3><p>スケールに応じた分液・洗浄回数と量。</p></div>
+      <div class="card" id="column"><span class="tag soon">準備中</span><h3>カラム溶媒計算</h3><p>シリカ量・溶媒組成・フラクション数の目安。</p></div>
     </div>
   </section>
 
   <!-- TOEIC単語 -->
   <section class="panel" id="panel-toeic" role="tabpanel" aria-labelledby="tab-toeic">
-    <div class="tool">
+    <div class="tool" id="toeic-quiz">
       <span class="tag">公開中 v0.1</span>
       <h2>単語クイズ（500点への単語帳）</h2>
       <p class="sub" id="quizStatus">全24語から10問出題します。</p>
@@ -299,10 +321,10 @@
       <p class="hint">単語と訳義は一般的な頻出語の範囲で、問題は自作です。TOEICはETSの登録商標で、このページは公式・公認のものではありません。</p>
     </div>
     <div class="grid" aria-label="準備中のTOEICツール">
-      <div class="card"><span class="tag soon">準備中</span><h3>単語1,000語</h3><p>自作例文付き。間違えた語の復習キュー付き。</p></div>
-      <div class="card"><span class="tag soon">準備中</span><h3>Part5形式の問題</h3><p>自作300問。品詞・時制・前置詞・接続詞・語彙の分野別。</p></div>
-      <div class="card"><span class="tag soon">準備中</span><h3>聞き取り問題</h3><p>ブラウザ内蔵の音声合成で読み上げる短文聞き取り100問。</p></div>
-      <div class="card"><span class="tag soon">準備中</span><h3>今日の10問</h3><p>復習キュー優先＋新規で、1日5分の型にする。</p></div>
+      <div class="card" id="toeic-words"><span class="tag soon">準備中</span><h3>単語1,000語</h3><p>自作例文付き。間違えた語の復習キュー付き。</p></div>
+      <div class="card" id="toeic-part5"><span class="tag soon">準備中</span><h3>Part5形式の問題</h3><p>自作300問。品詞・時制・前置詞・接続詞・語彙の分野別。</p></div>
+      <div class="card" id="toeic-listening"><span class="tag soon">準備中</span><h3>聞き取り問題</h3><p>ブラウザ内蔵の音声合成で読み上げる短文聞き取り100問。</p></div>
+      <div class="card" id="toeic-daily"><span class="tag soon">準備中</span><h3>今日の10問</h3><p>復習キュー優先＋新規で、1日5分の型にする。</p></div>
     </div>
   </section>
 
@@ -511,15 +533,106 @@ function fallbackCopy(text, done){
   try { document.execCommand("copy"); } catch (e) {}
   document.body.removeChild(ta); done();
 }
+/* ===== クイックジャンプ＋タブ切替＋URLハッシュ ===== */
+/*QUICKJUMP_MODEL_START*/
+const TOOLS = [
+  {id:"molar-mass", name:"モル質量・元素組成", cat:"化学計算", panel:"panel-chem", kw:"モル質量 分子量 元素組成 molar mass"},
+  {id:"dilution", name:"希釈計算", cat:"化学計算", panel:"panel-chem", kw:"希釈 c1v1 c2v2 dilution"},
+  {id:"solution", name:"溶液調製（秤量計算）", cat:"化学計算", panel:"panel-chem", kw:"溶液 調製 秤量 はかりとり"},
+  {id:"concentration", name:"濃度換算", cat:"化学計算", panel:"panel-chem", kw:"濃度 換算 ppm mol/kg 質量%"},
+  {id:"ph", name:"pH計算", cat:"化学計算", panel:"panel-chem", soon:true, kw:"ph 酸 塩基 ka"},
+  {id:"yield", name:"収率計算", cat:"化学計算", panel:"panel-chem", soon:true, kw:"収率 理論収量 制限試薬"},
+  {id:"buffer", name:"緩衝液計算", cat:"化学計算", panel:"panel-chem", soon:true, kw:"緩衝液 buffer henderson"},
+  {id:"gas-law", name:"気体の状態方程式", cat:"化学計算", panel:"panel-chem", soon:true, kw:"気体 pv=nrt 状態方程式"},
+  {id:"normality", name:"当量・規定度換算", cat:"化学計算", panel:"panel-chem", soon:true, kw:"当量 規定度 滴定"},
+  {id:"polymerization", name:"重合レシピ計算", cat:"実験", panel:"panel-protocol", kw:"重合 レシピ 開始剤 モノマー aibn"},
+  {id:"equivalents", name:"当量表メーカー", cat:"実験", panel:"panel-protocol", soon:true, kw:"当量表 試薬 mmol"},
+  {id:"yield-conversion", name:"収率・転化率計算", cat:"実験", panel:"panel-protocol", soon:true, kw:"収率 転化率 回収率"},
+  {id:"buffer-recipe", name:"緩衝液レシピ", cat:"実験", panel:"panel-protocol", soon:true, kw:"緩衝液 レシピ 混合比"},
+  {id:"extraction", name:"抽出・洗浄の溶媒量目安", cat:"実験", panel:"panel-protocol", soon:true, kw:"抽出 洗浄 分液 溶媒"},
+  {id:"column", name:"カラム溶媒計算", cat:"実験", panel:"panel-protocol", soon:true, kw:"カラム シリカ 溶媒 フラクション"},
+  {id:"toeic-quiz", name:"単語クイズ", cat:"TOEIC", panel:"panel-toeic", kw:"toeic 単語 クイズ 英単語"},
+  {id:"toeic-words", name:"単語1,000語", cat:"TOEIC", panel:"panel-toeic", soon:true, kw:"toeic 単語 1000"},
+  {id:"toeic-part5", name:"Part5形式の問題", cat:"TOEIC", panel:"panel-toeic", soon:true, kw:"toeic part5 文法"},
+  {id:"toeic-listening", name:"聞き取り問題", cat:"TOEIC", panel:"panel-toeic", soon:true, kw:"toeic リスニング 聞き取り"},
+  {id:"toeic-daily", name:"今日の10問", cat:"TOEIC", panel:"panel-toeic", soon:true, kw:"toeic 今日 復習"}
+];
+const PANEL_HASH = {"panel-chem":"chem", "panel-protocol":"protocol", "panel-toeic":"toeic"};
+function filterTools(query){
+  const q = String(query || "").trim().toLowerCase();
+  if (!q) return TOOLS.slice();
+  return TOOLS.filter(t => (t.name + " " + t.cat + " " + t.kw + " " + t.id).toLowerCase().includes(q));
+}
+function toolById(id){ return TOOLS.find(t => t.id === id) || null; }
+/*QUICKJUMP_MODEL_END*/
+function setHash(h){
+  if (location.hash !== "#" + h) history.replaceState(null, "", "#" + h);
+}
+function activatePanel(panelId){
+  document.querySelectorAll(".tabs button").forEach(b =>
+    b.setAttribute("aria-selected", b.dataset.panel === panelId ? "true" : "false"));
+  document.querySelectorAll(".panel").forEach(p =>
+    p.classList.toggle("active", p.id === panelId));
+}
+function jumpTo(id, opts){
+  const tool = toolById(id);
+  const el = document.getElementById(id);
+  if (!tool || !el) return false;
+  activatePanel(tool.panel);
+  if (!opts || opts.updateHash !== false) setHash(id);
+  el.scrollIntoView({behavior: (opts && opts.instant) ? "auto" : "smooth", block: "start"});
+  el.classList.remove("jump-highlight");
+  void el.offsetWidth;
+  el.classList.add("jump-highlight");
+  setTimeout(() => el.classList.remove("jump-highlight"), 1700);
+  $("jumpStatus").textContent = tool.soon
+    ? "「" + tool.name + "」は準備中です。"
+    : "「" + tool.name + "」へ移動しました。";
+  return true;
+}
+function renderChips(){
+  const list = filterTools($("jumpSearch").value);
+  const wrap = $("jumpChips");
+  wrap.innerHTML = "";
+  list.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button";
+    if (t.soon) b.className = "soon";
+    b.innerHTML = '<span class="cat"></span>';
+    b.querySelector(".cat").textContent = t.cat;
+    b.appendChild(document.createTextNode(t.name + (t.soon ? "（準備中）" : "")));
+    b.addEventListener("click", () => jumpTo(t.id));
+    wrap.appendChild(b);
+  });
+  if (!list.length) $("jumpStatus").textContent = "該当するツールがありません。";
+  else if ($("jumpSearch").value.trim()) $("jumpStatus").textContent = list.length + "件見つかりました。";
+  else $("jumpStatus").textContent = "";
+}
+$("jumpSearch").addEventListener("input", renderChips);
+$("jumpSearch").addEventListener("keydown", e => {
+  if (e.key === "Enter"){
+    const list = filterTools($("jumpSearch").value);
+    if (list.length) jumpTo(list[0].id);
+  }
+});
+renderChips();
 /* タブ切替 */
 document.querySelectorAll(".tabs button").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", "false"));
-    btn.setAttribute("aria-selected", "true");
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-    $(btn.dataset.panel).classList.add("active");
+    activatePanel(btn.dataset.panel);
+    setHash(PANEL_HASH[btn.dataset.panel]);
   });
 });
+/* URLハッシュで直接開く／戻る・進むに対応 */
+function applyHash(instant){
+  const h = decodeURIComponent(location.hash.replace(/^#/, ""));
+  if (!h) return;
+  if (toolById(h)){ jumpTo(h, {instant: !!instant, updateHash: false}); return; }
+  const panelId = Object.keys(PANEL_HASH).find(k => PANEL_HASH[k] === h);
+  if (panelId) activatePanel(panelId);
+}
+window.addEventListener("hashchange", () => applyHash(false));
+applyHash(true);
 /* ===== モル質量 ===== */
 function formulaHtml(s){
   return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")
