@@ -593,7 +593,7 @@
         <div class="row"><label for="wordsFilter">表示</label><select id="wordsFilter"><option value="all">すべて</option><option value="unlearned">覚えていない</option><option value="learned">覚えた</option></select></div>
       </div>
       <div class="word-list" id="wordsList"></div>
-      <p class="hint">現在<span id="wordsCount">-</span>語収録（目標1,000語へ段階的に追加中）。「覚えた」チェックはこの端末のブラウザに保存されます。単語と訳義は一般的な頻出語の範囲で、例文は自作です。TOEICはETSの登録商標で、このページは公式・公認のものではありません。</p>
+      <p class="hint">現在<span id="wordsCount">-</span>語収録。「覚えた」チェックはこの端末のブラウザに保存されます。単語と訳義は一般的な頻出語の範囲で、例文は自作です。TOEICはETSの登録商標で、このページは公式・公認のものではありません。</p>
     </div>
     <div class="tool" id="toeic-part5">
       <span class="tag">Part5形式</span>
@@ -1331,7 +1331,597 @@ weight|重さ|n.|Please check the weight of the package.
 whole|全体の|adj.|The whole team attended.
 wide|広い|adj.|We offer a wide range of products.
 willing|進んで〜する|adj.|She is willing to help.
-without|〜なしで|prep.|Please do not enter without permission.`.trim().split("\n").map(l => l.split("|"));
+without|〜なしで|prep.|Please do not enter without permission.
+account|口座・取引先|n.|Please transfer the payment to our bank account.
+accounting|会計|n.|She works in the accounting department.
+acquire|買収する・取得する|v.|The company plans to acquire a smaller rival.
+acquisition|買収・取得|n.|The acquisition was completed in March.
+advertisement|広告|n.|I saw an advertisement for the new phone.
+advertising|広告活動|n.|Advertising costs rose this year.
+allocate|配分する|v.|We allocate funds to each project.
+allowance|手当|n.|Employees receive a travel allowance.
+applicant|応募者|n.|Each applicant must submit a resume.
+appraisal|人事評価・査定|n.|My annual appraisal is next week.
+asset|資産|n.|The building is the company's largest asset.
+audit|監査|n.|An external audit begins tomorrow.
+authorize|承認する・権限を与える|v.|Only managers can authorize refunds.
+balance|残高|n.|Please check your account balance.
+bankruptcy|破産|n.|The firm filed for bankruptcy last year.
+bargain|お買い得品|n.|This jacket was a real bargain.
+billing|請求|n.|Billing errors should be reported immediately.
+bonus|賞与・ボーナス|n.|Staff received a bonus in December.
+brand|ブランド|n.|Our brand is known for quality.
+brochure|パンフレット|n.|Please take a brochure from the desk.
+campaign|キャンペーン|n.|The campaign increased online sales.
+capital|資本|n.|The startup needs more capital.
+catalog|カタログ|n.|You can view the catalog online.
+commerce|商業・商取引|n.|Online commerce continues to grow.
+commission|手数料・歩合|n.|Sales staff earn a commission on each sale.
+monitor|監視する・見守る|v.|We monitor sales daily.
+compensate|補償する|v.|The company will compensate customers for the delay.
+compensation|報酬・補償|n.|The compensation package includes health insurance.
+competitive|競争力のある|adj.|Our prices are competitive.
+competitor|競合他社|n.|A competitor launched a similar product.
+compliance|法令遵守|n.|Compliance training is required for all staff.
+consultant|コンサルタント|n.|We hired a consultant to improve efficiency.
+consumer|消費者|n.|Consumer demand fell last quarter.
+corporation|法人・大企業|n.|He works for a large corporation.
+credit|信用・クレジット|n.|Customers can pay by credit card.
+minimize|最小化する|v.|Minimize risks before investing.
+currency|通貨|n.|Prices are shown in local currency.
+debt|負債・借金|n.|The company reduced its debt.
+deficit|赤字・不足|n.|The budget deficit widened this year.
+demand|需要|n.|Demand for the product is strong.
+deposit|預金・保証金|n.|A deposit is required to reserve the room.
+maximize|最大化する|v.|We maximize profits by cutting costs.
+dividend|配当|n.|Shareholders received a dividend.
+earnings|収益・利益|n.|Earnings rose by ten percent.
+economy|経済|n.|The economy is growing slowly.
+entrepreneur|起業家|n.|The entrepreneur founded two companies.
+equity|自己資本・株式|n.|Investors bought equity in the firm.
+expenditure|支出|n.|Government expenditure increased.
+export|輸出する|v.|We export cars to Europe.
+fiscal|会計年度の・財政の|adj.|The fiscal year ends in March.
+forecast|予測する|v.|Analysts forecast higher profits.
+funding|資金調達・資金|n.|The project needs additional funding.
+gross|総額の|adj.|Gross profit improved this quarter.
+growth|成長|n.|The company expects steady growth.
+headquarters|本社|n.|Our headquarters is in Tokyo.
+import|輸入する|v.|Japan imports oil from abroad.
+income|収入|n.|Her income increased after promotion.
+inflation|物価上昇・インフレーション|n.|Inflation affects household budgets.
+insurance|保険|n.|Travel insurance is included in the price.
+inventory|在庫|n.|We check inventory every Friday.
+investment|投資|n.|This investment carries some risk.
+investor|投資家|n.|Investors welcomed the announcement.
+invoice|請求書|n.|Please send the invoice by email.
+liability|負債・法的責任|n.|The firm has a large liability.
+loan|融資・ローン|n.|She applied for a bank loan.
+margin|利益率・差額|n.|Our profit margin is narrow.
+marketing|マーケティング|n.|Marketing plans are reviewed monthly.
+merger|合併|n.|The merger created a larger company.
+mortgage|住宅ローン・抵当|n.|They took out a mortgage to buy a house.
+negotiate|交渉する|v.|We negotiate prices with suppliers.
+negotiation|交渉|n.|The negotiation lasted two days.
+overhead|間接費|n.|Rent is part of our overhead.
+partnership|提携・共同経営|n.|The partnership benefits both firms.
+payroll|給与支払い・給与台帳|n.|Payroll is processed on the 25th.
+pension|年金|n.|He receives a pension after retirement.
+premium|保険料・割増金|n.|The insurance premium rose this year.
+profit|利益|n.|The company made a profit.
+profitable|収益性のある|adj.|The new store is profitable.
+quarter|四半期|n.|Sales rose in the second quarter.
+quarterly|四半期ごとの|adj.|We publish a quarterly report.
+recession|景気後退|n.|The recession hurt small businesses.
+revenue|売上高・収益|n.|Revenue grew by five percent.
+salary|給与|n.|Her salary is paid monthly.
+shareholder|株主|n.|Each shareholder received a letter.
+shipment|出荷・積荷|n.|The shipment arrives on Monday.
+stock|株式・在庫|n.|The stock price fell today.
+subsidiary|子会社|n.|The subsidiary operates overseas.
+supplier|供給業者|n.|Our supplier delivers parts weekly.
+surplus|黒字・余剰|n.|The budget shows a surplus.
+collaborate|協力する|v.|Teams collaborate on the project.
+trade|貿易・取引|n.|Trade between the countries expanded.
+transaction|取引|n.|Every transaction is recorded.
+unemployment|失業|n.|Unemployment fell last month.
+vendor|業者・販売業者|n.|Choose a reliable vendor.
+wage|賃金|n.|The minimum wage increased.
+wholesale|卸売りの|adj.|We offer wholesale prices to retailers.
+retailer|小売業者|n.|The retailer opened a new store.
+retail|小売り|n.|She has experience in retail.
+audience|聴衆・対象顧客|n.|The advertisement targets a young audience.
+coupon|クーポン・割引券|n.|Use this coupon for a discount.
+implement|実行する|v.|We implement the new policy in April.
+distribution|流通・配布|n.|Distribution costs are rising.
+compile|まとめる|v.|She compiles monthly sales data.
+comply|従う|v.|All staff must comply with safety rules.
+launch|発売する・開始する|v.|We launch the new model next month.
+loyalty|忠誠心・ロイヤルティ|n.|Customer loyalty drives repeat sales.
+coordinate|調整する|v.|She coordinates schedules for the team.
+niche|隙間市場|n.|The firm serves a niche market.
+packaging|包装|n.|The packaging is made of recycled paper.
+promotion|販促・昇進|n.|A promotion boosted sales this week.
+promotional|販促の|adj.|We sent promotional emails to customers.
+calculate|計算する|v.|Calculate the total cost carefully.
+boost|高める・押し上げる|v.|Discounts boost sales.
+sponsorship|協賛・スポンサー契約|n.|Sponsorship supports the local team.
+sponsor|スポンサー|n.|The sponsor logo appears on the banner.
+trend|傾向・流行|n.|Online shopping is a growing trend.
+qualified|資格のある|adj.|Qualified applicants will be interviewed.
+delegate|委任する|v.|Managers delegate tasks to staff.
+distribute|配布する・流通させる|v.|We distribute samples to customers.
+newsletter|会報・メールマガジン|n.|Subscribers receive a weekly newsletter.
+subscriber|購読者・登録者|n.|Each subscriber gets early access.
+subscription|定期購読・サブスクリプション|n.|Your subscription renews automatically.
+evaluate|評価する|v.|We evaluate employee performance yearly.
+referral|紹介|n.|We offer a referral bonus.
+prospect|見込み客|n.|Each prospect receives a follow-up call.
+pitch|売り込み・提案|n.|She gave a short sales pitch.
+quota|ノルマ・割り当て|n.|He met his sales quota.
+territory|担当地域|n.|Her sales territory covers three cities.
+attendance|出席・勤務状況|n.|Attendance is recorded daily.
+career|キャリア・職業人生|n.|She wants a career in marketing.
+invest|投資する|v.|The firm will invest in new equipment.
+vacant|空いている|adj.|The position is currently vacant.
+diversity|多様性|n.|Diversity strengthens our team.
+evaluation|評価|n.|Performance evaluation occurs twice a year.
+overtime|残業|n.|Overtime must be approved in advance.
+performance|業績・実績|n.|Team performance improved this year.
+personnel|人事・職員|n.|Personnel files are kept confidential.
+qualification|資格|n.|This qualification is required for the job.
+recruitment|採用活動|n.|Recruitment begins in April.
+recruit|採用する|v.|We recruit engineers every year.
+resignation|辞職|n.|He submitted his resignation yesterday.
+retire|退職する|v.|She plans to retire at sixty-five.
+retirement|退職・定年|n.|Retirement benefits are explained in the handbook.
+shift|シフト勤務|n.|My shift starts at nine.
+staffing|人員配置|n.|Staffing levels are reviewed weekly.
+supervisor|上司・監督者|n.|Ask your supervisor for approval.
+teamwork|チームワーク|n.|Teamwork is essential in this office.
+turnover|離職率|n.|Employee turnover decreased this year.
+vacation|休暇|n.|She took a vacation in August.
+workforce|従業員全体・労働力|n.|Our workforce includes remote staff.
+workload|仕事量|n.|His workload increased after promotion.
+workplace|職場|n.|Safety matters in the workplace.
+mentor|指導者・メンター|n.|A mentor guides new employees.
+orientation|新人研修・説明会|n.|Orientation starts on Monday morning.
+occupational|職業上の|adj.|Occupational safety is a priority.
+internship|インターンシップ|n.|The internship lasts three months.
+intern|インターン生|n.|The intern assists with research.
+professional|専門職の・プロの|adj.|Professional advice is available.
+union|労働組合|n.|The union negotiated higher wages.
+industrial|産業の|adj.|Industrial output increased.
+termination|解雇・終了|n.|Termination notices were sent by mail.
+resume|履歴書|n.|Please attach your resume.
+reference|推薦状・照会先|n.|Provide two references with your application.
+screening|選考・審査|n.|Screening interviews are held online.
+merge|合併する|v.|The two banks will merge next year.
+remote|遠隔の・リモートの|adj.|Remote work is common now.
+coworker|同僚|n.|A coworker helped me finish the report.
+manual|手作業の|adj.|Manual checks take time.
+outsource|外注する|v.|We outsource payroll processing.
+oversee|監督する|v.|She oversees the sales team.
+clerical|事務の|adj.|Clerical work includes filing documents.
+annually|毎年|adv.|The report is published annually.
+minutes|議事録|n.|She took minutes during the meeting.
+prioritize|優先する|v.|Prioritize urgent orders first.
+financially|財政的に|adv.|The company is financially stable.
+professionally|プロらしく|adv.|She handled the complaint professionally.
+receptionist|受付係|n.|The receptionist greeted the visitors.
+strategically|戦略的に|adv.|Invest strategically for long-term growth.
+reimburse|払い戻す|v.|The company will reimburse travel expenses.
+jointly|共同で|adv.|The firms jointly developed the product.
+mutually|相互に|adv.|The agreement is mutually beneficial.
+streamline|合理化する|v.|We streamline the approval process.
+supervise|監督する|v.|He supervises ten employees.
+commercially|商業的に|adv.|The product is commercially successful.
+upgrade|更新する・格上げする|v.|Upgrade your software regularly.
+withdraw|引き出す・撤回する|v.|You can withdraw cash at the ATM.
+software|ソフトウェア|n.|Install the software on your laptop.
+endorse|推薦する・支持する|v.|Celebrities endorse many products.
+network|ネットワーク|n.|The network is down this morning.
+generate|生み出す|v.|The campaign will generate new leads.
+annual|年1回の・年間の|adj.|The annual meeting is in June.
+corporate|企業の|adj.|Corporate travel increased this year.
+domestic|国内の|adj.|Domestic sales grew steadily.
+executive|経営幹部|n.|The executive approved the budget.
+strategic|戦略的な|adj.|We made a strategic decision.
+sustainable|持続可能な|adj.|The firm uses sustainable materials.
+innovative|革新的な|adj.|Innovative products attract customers.
+affordable|手頃な価格の|adj.|The service is affordable for small firms.
+commercial|商業の|adj.|This is a commercial building.
+productive|生産的な|adj.|We had a productive meeting.
+itinerary|旅程・旅行日程|n.|Please send me the itinerary for the trip.
+destination|目的地|n.|Kyoto is a popular destination for tourists.
+departure|出発|n.|The departure time is nine in the morning.
+arrival|到着|n.|Please wait in the arrival area.
+luggage|手荷物|n.|You can leave your luggage at the front desk.
+baggage|手荷物・預け荷物|n.|Passengers can collect their baggage after the flight.
+suitcase|スーツケース|n.|She packed her clothes in a suitcase.
+passport|旅券・パスポート|n.|Please show your passport at the counter.
+visa|査証・ビザ|n.|You need a visa to enter that country.
+sightseeing|観光|n.|We went sightseeing in the old town.
+tourist|旅行者・観光客|n.|Many tourists visit this castle every year.
+journey|旅・旅行|n.|The journey by train takes three hours.
+trip|旅行|n.|We are planning a trip to Hokkaido.
+accommodation|宿泊施設|n.|The price includes accommodation for two nights.
+lobby|ロビー|n.|Please wait for me in the lobby.
+reception|受付・フロント|n.|Please ask at reception for a room key.
+guest|客・宿泊客|n.|Each guest receives a welcome drink.
+suite|スイートルーム|n.|They booked a suite on the top floor.
+booking|予約|n.|Your booking is confirmed for Friday night.
+book|予約する|v.|Please book a table for two people.
+stay|滞在する|v.|We will stay at this hotel for three nights.
+overnight|一泊の・夜通しの|adj.|We took an overnight bus to Tokyo.
+souvenir|土産|n.|I bought a souvenir for my sister.
+check-in|チェックイン・搭乗手続き|n.|Check-in starts two hours before the flight.
+overseas|海外の|adj.|She works for an overseas company.
+international|国際的な|adj.|This is an international airport.
+flight|航空便・フライト|n.|Our flight leaves at noon.
+airline|航空会社|n.|The airline offers free meals on long flights.
+airport|空港|n.|The airport is thirty minutes from the city.
+terminal|ターミナル・発着場|n.|International flights use the new terminal.
+boarding|搭乗|n.|Boarding will begin in ten minutes.
+gate|搭乗口・門|n.|Please go to gate twelve.
+aisle|通路|n.|I prefer an aisle seat on the plane.
+customs|税関|n.|We passed through customs without any problems.
+immigration|入国審査・移民|n.|Please show your documents at immigration.
+comfortable|快適な|adj.|The hotel room was comfortable and quiet.
+checkout|チェックアウト・精算|n.|Checkout is at eleven in the morning.
+landmark|名所・目印|n.|The tower is a famous landmark in this city.
+menu|メニュー・献立|n.|Please show me the menu.
+dish|料理・皿|n.|This dish is made with fresh fish.
+meal|食事|n.|Breakfast is my favorite meal of the day.
+breakfast|朝食|n.|Breakfast is served from seven o'clock.
+lunch|昼食|n.|We had lunch at a small cafe.
+dinner|夕食|n.|Dinner starts at six in the evening.
+dessert|デザート|n.|We ordered ice cream for dessert.
+beverage|飲み物|n.|Coffee is a popular beverage in this country.
+ingredient|材料・食材|n.|Fresh tomato is the main ingredient in this sauce.
+recipe|レシピ・作り方|n.|Please share the recipe for this cake.
+flavor|味・風味|n.|This soup has a rich flavor.
+spicy|辛い|adj.|This curry is too spicy for children.
+sweet|甘い|adj.|These strawberries are very sweet.
+salty|塩辛い|adj.|The soup is a little salty.
+fresh|新鮮な|adj.|The restaurant uses fresh vegetables every day.
+grilled|焼いた・グリルした|adj.|I ordered grilled chicken for dinner.
+fried|揚げた・炒めた|adj.|Fried rice is popular in this restaurant.
+vegetarian|菜食主義の|adj.|The hotel offers vegetarian meals.
+appetizer|前菜|n.|We ordered a salad as an appetizer.
+chef|料理長・シェフ|n.|The chef prepares special dishes every weekend.
+server|給仕係・店員|n.|Our server brought us some water.
+bill|勘定・請求書|n.|Please bring us the bill.
+tip|チップ|n.|He left a tip for the server.
+counter|カウンター・売り場|n.|Please pay at the counter.
+takeout|持ち帰り|n.|This restaurant offers takeout for all dishes.
+catering|ケータリング・出前|n.|We ordered catering for the office party.
+banquet|宴会|n.|The banquet will be held in the main hall.
+buffet|ビュッフェ|n.|The breakfast buffet opens at seven.
+portion|一人前・量|n.|A small portion is enough for me.
+taste|味わう・味がする|v.|Please taste the soup before adding salt.
+vehicle|車両・乗り物|n.|Please park your vehicle in the parking area.
+driver|運転手|n.|The bus driver waited for the passengers.
+fare|運賃|n.|The train fare increased this year.
+route|路線・経路|n.|This bus route goes to the airport.
+platform|乗り場・ホーム|n.|The train leaves from platform three.
+commute|通勤する|v.|She commutes to work by train.
+parking|駐車・駐車場|n.|Parking is free for hotel guests.
+congestion|混雑・渋滞|n.|Traffic congestion is common in the morning.
+intersection|交差点|n.|Turn left at the next intersection.
+crosswalk|横断歩道|n.|Please use the crosswalk to cross the street.
+sidewalk|歩道|n.|Do not ride your bicycle on the sidewalk.
+highway|高速道路|n.|The highway connects the two cities.
+bridge|橋|n.|The bridge was built fifty years ago.
+entrance|入口|n.|The entrance is on the other side of the building.
+fuel|燃料|n.|This car uses very little fuel.
+gasoline|ガソリン|n.|Gasoline prices rose last month.
+license|免許証・許可証|n.|Please show your license at the rental counter.
+depart|出発する|v.|The train will depart at ten o'clock.
+railway|鉄道|n.|The railway connects the airport with the city.
+subway|地下鉄|n.|The subway is faster than the bus.
+crowded|混雑した|adj.|The train was crowded during the morning rush hour.
+exit|出口|n.|Please use the exit at the back of the building.
+delivery|配達|n.|Delivery is free for orders over five thousand yen.
+rental|レンタルの・賃貸の|adj.|We returned the rental car at the airport.
+pedestrian|歩行者|n.|Drivers must stop for pedestrians at crosswalks.
+signal|信号|n.|Please wait for the green signal.
+ride|乗車|n.|The ride to the station takes ten minutes.
+drive|運転する|v.|He can drive a large truck.
+park|駐車する|v.|Please park your car behind the building.
+mall|ショッピングモール|n.|The mall has more than one hundred stores.
+market|市場|n.|We buy fresh fish at the market.
+grocery|食料品|n.|She went to the grocery store after work.
+supermarket|スーパーマーケット|n.|The supermarket closes at ten at night.
+cashier|レジ係|n.|The cashier gave me a receipt.
+receipt|領収書・レシート|n.|Please keep your receipt for a refund.
+cash|現金|n.|We accept cash and credit cards.
+sale|セール・販売|n.|These shoes are on sale this week.
+clothing|衣類|n.|The store sells clothing for men and women.
+wallet|財布|n.|I left my wallet at home.
+color|色|n.|I like the color of this shirt.
+furniture|家具|n.|They bought new furniture for their apartment.
+appliance|家電製品|n.|This appliance uses less electricity.
+electronics|電子機器|n.|The store sells electronics on the second floor.
+gift|贈り物|n.|I bought a gift for my mother.
+wrap|包む|v.|Please wrap this gift in blue paper.
+item|品物・項目|n.|Please check each item on the list.
+label|ラベル・表示|n.|Please read the label before using this product.
+shelf|棚|n.|The books are on the top shelf.
+cart|カート・買い物かご車|n.|Please put the items in your cart.
+size|サイズ・大きさ|n.|Please check the size of this shirt.
+voucher|引換券・商品券|n.|Members receive a voucher for a free drink.
+cheap|安い|adj.|This hotel is cheap but clean.
+luxury|高級な・贅沢な|adj.|They stayed at a luxury hotel.
+apartment|アパート・マンション|n.|She lives in an apartment near the station.
+kitchen|台所|n.|The kitchen is next to the dining room.
+bathroom|浴室・トイレ|n.|The bathroom is at the end of the hall.
+bedroom|寝室|n.|Our apartment has two bedrooms.
+garden|庭|n.|She grows vegetables in her garden.
+neighbor|近所の人|n.|Our neighbor helped us move the furniture.
+neighborhood|近所・地域|n.|This neighborhood is quiet and safe.
+household|世帯・家庭|n.|Each household received a letter from the city.
+chore|家事・雑用|n.|Washing dishes is my daily chore.
+laundry|洗濯・洗濯物|n.|I do the laundry on Sundays.
+clean|掃除する・きれいな|v.|Please clean your room before the guests arrive.
+trash|ごみ|n.|Please take out the trash in the morning.
+recycle|リサイクルする|v.|We recycle paper and plastic bottles.
+electricity|電気|n.|This machine uses a lot of electricity.
+heating|暖房|n.|Heating costs are high in winter.
+quiet|静かな|adj.|Please be quiet in the library.
+awake|起きている|adj.|I was awake early this morning.
+floor|床・階|n.|Our office is on the fifth floor.
+stairs|階段|n.|Please use the stairs during an emergency.
+elevator|エレベーター|n.|The elevator is next to the entrance.
+mail|郵便・メール|n.|Please check the mail when you get home.
+letter|手紙|n.|She wrote a letter to her friend.
+message|伝言・メッセージ|n.|Please leave a message after the tone.
+alarm|目覚まし・警報|n.|I set my alarm for six o'clock.
+wake|起きる・起こす|v.|I wake up early every morning.
+sleep|眠る|v.|Children need to sleep for many hours.
+shower|シャワー|n.|I take a shower before breakfast.
+hobby|趣味|n.|My hobby is taking photographs.
+newspaper|新聞|n.|He reads the newspaper every morning.
+umbrella|傘|n.|Please bring an umbrella because it may rain.
+routine|日課・日常の手順|n.|Exercise is part of my daily routine.
+habit|習慣|n.|Reading before bed is a good habit.
+daily|毎日の・日常の|adj.|Daily exercise is good for your health.
+holiday|休日・祝日|n.|The office is closed on national holidays.
+health|健康|n.|Regular exercise is good for your health.
+doctor|医師|n.|Please see a doctor if the pain continues.
+nurse|看護師|n.|The nurse checked my temperature.
+hospital|病院|n.|The hospital is near the station.
+clinic|診療所・クリニック|n.|The clinic opens at nine in the morning.
+pharmacy|薬局|n.|You can buy this medicine at a pharmacy.
+medicine|薬|n.|Please take this medicine after meals.
+prescription|処方箋|n.|You need a prescription for this medicine.
+treatment|治療|n.|The treatment will take about two weeks.
+therapy|療法・治療|n.|Physical therapy helped her recover.
+surgery|手術|n.|He had surgery on his knee last month.
+disease|病気・疾患|n.|Regular exercise can prevent heart disease.
+sick|病気の・具合が悪い|adj.|She stayed home because she was sick.
+fever|熱・発熱|n.|He has a fever and should rest at home.
+cough|咳|n.|She has a cough and a sore throat.
+headache|頭痛|n.|I have a headache today.
+pain|痛み|n.|Please tell the doctor where the pain is.
+injury|けが・負傷|n.|He returned to work after his injury.
+blood|血液|n.|The doctor checked my blood pressure.
+temperature|体温・気温|n.|The nurse measured my temperature.
+symptom|症状|n.|A fever is a common symptom of the flu.
+allergy|アレルギー|n.|She has an allergy to peanuts.
+vitamin|ビタミン|n.|Oranges contain a lot of vitamin C.
+diet|食事・ダイエット|n.|A balanced diet is important for good health.
+nutrition|栄養|n.|Good nutrition helps children grow.
+exercise|運動|n.|Regular exercise keeps your body strong.
+muscle|筋肉|n.|This exercise strengthens your leg muscles.
+checkup|健康診断|n.|I have a health checkup every year.
+recover|回復する|v.|She will recover from her illness soon.
+rest|休息|n.|You need plenty of rest after surgery.
+tired|疲れた|adj.|I feel tired after a long day at work.
+stress|ストレス・圧力|n.|Exercise can reduce stress.
+dentist|歯科医|n.|I visit the dentist twice a year.
+physical|身体の・物理的な|adj.|Physical activity is good for your health.
+algorithm|アルゴリズム|n.|The new algorithm sorts the data much faster.
+hardware|ハードウェア|n.|The hardware needs to be replaced this year.
+database|データベース|n.|Customer records are stored in a secure database.
+digital|デジタルの|adj.|The library offers many digital books for students.
+electronic|電子の|adj.|Electronic payments are accepted at the front desk.
+install|設置する|v.|Technicians will install the new machine tomorrow.
+download|ダウンロードする|v.|You can download the form from our website.
+upload|アップロードする|v.|Please upload your report before Friday.
+password|パスワード|n.|Do not share your password with anyone.
+security|警備・安全|n.|Security checks are carried out at the entrance.
+data|データ|n.|The data show a clear increase in sales.
+analysis|分析|n.|A detailed analysis of the results will follow.
+experiment|実験|n.|The experiment was repeated three times.
+theory|理論|n.|Her theory explains the results very well.
+hypothesis|仮説|n.|We tested the hypothesis with a simple experiment.
+observation|観察|n.|Careful observation is essential in science.
+evidence|証拠|n.|There is strong evidence for this conclusion.
+chemical|化学の|adj.|Chemical reactions can release a lot of heat.
+reaction|反応|n.|The reaction produced a bright yellow color.
+energy|エネルギー|n.|This machine uses less energy than the old one.
+engineer|技術者|n.|The engineer checked the bridge for damage.
+invention|発明|n.|The telephone was a great invention.
+innovation|革新|n.|Innovation is key to our future growth.
+artificial|人工の|adj.|Artificial intelligence is changing many industries.
+automatic|自動の|adj.|The doors are automatic and open quickly.
+mechanical|機械の|adj.|A mechanical problem delayed the train.
+electric|電気の|adj.|Electric cars are becoming more popular.
+solar|太陽の|adj.|Solar panels were installed on the roof.
+nuclear|原子力の|adj.|Nuclear power plants produce large amounts of electricity.
+gene|遺伝子|n.|This gene controls eye color in humans.
+species|種|n.|Many species live in this rainforest.
+cell|細胞|n.|Each cell contains a small nucleus.
+protein|タンパク質|n.|Fish is a good source of protein.
+molecule|分子|n.|A water molecule contains two hydrogen atoms.
+microscope|顕微鏡|n.|Students looked at the sample through a microscope.
+pollution|汚染|n.|Air pollution is a serious problem in big cities.
+climate|気候|n.|The climate here is warm and dry.
+emission|排出|n.|The factory reduced its carbon emission last year.
+waste|廃棄物|n.|Household waste is collected twice a week.
+resource|資源|n.|Water is a valuable natural resource.
+renewable|再生可能な|adj.|Renewable energy sources include wind and solar power.
+conserve|節約する|v.|Turn off the lights to conserve energy.
+preserve|保護する|v.|The town works hard to preserve its old buildings.
+nature|自然|n.|Children should spend more time in nature.
+forest|森林|n.|The forest is home to many wild animals.
+ocean|海洋|n.|Plastic waste is harming life in the ocean.
+atmosphere|大気|n.|Carbon dioxide is increasing in the atmosphere.
+carbon|炭素|n.|Plants absorb carbon from the air.
+greenhouse|温室|n.|Tomatoes grow well in a greenhouse.
+fossil|化石の|adj.|Fossil fuels are burned to generate electricity.
+global|地球規模の|adj.|Global temperatures have risen in recent decades.
+warming|温暖化|n.|Global warming affects weather patterns worldwide.
+drought|干ばつ|n.|The drought destroyed crops across the region.
+flood|洪水|n.|The flood forced many families to leave their homes.
+earthquake|地震|n.|The earthquake damaged several buildings in the city.
+disaster|災害|n.|Relief teams arrived quickly after the disaster.
+habitat|生息地|n.|Wetlands provide a habitat for many birds.
+professor|教授|n.|The professor gave a lecture on modern history.
+lecture|講義|n.|Today's lecture starts at ten in the morning.
+semester|学期|n.|The new semester begins in April.
+curriculum|教育課程|n.|The school revised its curriculum last year.
+tuition|授業料|n.|Tuition fees have increased this year.
+scholarship|奨学金|n.|She received a scholarship to study abroad.
+graduate|卒業する|v.|He will graduate from university next spring.
+degree|学位|n.|She earned a degree in chemistry.
+academic|学術の|adj.|Academic research requires careful planning.
+elementary|初等の|adj.|Elementary school children learn basic reading skills.
+secondary|中等の|adj.|Secondary education usually lasts six years.
+instructor|講師|n.|The instructor explained the task clearly.
+textbook|教科書|n.|Please open your textbook to page twenty.
+assignment|課題|n.|The assignment is due next Monday.
+examination|試験|n.|The final examination will be held in January.
+score|得点|n.|His score improved after months of practice.
+grade|成績|n.|She got a good grade on the test.
+knowledge|知識|n.|Reading books increases your knowledge.
+literacy|読み書き能力|n.|The program aims to improve literacy among adults.
+discipline|学問分野|n.|Chemistry is an important scientific discipline.
+campus|大学構内|n.|The library is at the center of the campus.
+dormitory|寮|n.|Many first-year students live in a dormitory.
+kindergarten|幼稚園|n.|My daughter starts kindergarten this spring.
+pupil|生徒|n.|Each pupil received a new notebook.
+educate|教育する|v.|Schools educate children for their future lives.
+law|法律|n.|Everyone must obey the law.
+legal|法律の|adj.|You should seek legal advice before signing.
+illegal|違法な|adj.|It is illegal to drive without a license.
+court|裁判所|n.|The case will be heard in court tomorrow.
+judge|裁判官|n.|The judge listened carefully to both sides.
+lawyer|弁護士|n.|Her lawyer prepared the documents for her.
+crime|犯罪|n.|Crime rates have fallen in this area.
+criminal|犯罪者|n.|The criminal was caught by the police.
+arrest|逮捕する|v.|Police will arrest anyone who breaks the law.
+prison|刑務所|n.|He spent two years in prison.
+punishment|罰|n.|The punishment for this offense is severe.
+penalty|罰金|n.|There is a penalty for late payment.
+guilty|有罪の|adj.|The man was found guilty of theft.
+innocent|無実の|adj.|The court declared her innocent.
+trial|裁判|n.|The trial lasted for three weeks.
+witness|証人|n.|A witness described what she had seen.
+regulation|規制|n.|New regulation limits noise from factories.
+rule|規則|n.|Please follow the rule during the examination.
+rights|権利|n.|All citizens have equal rights under the law.
+duty|義務|n.|It is our duty to protect the environment.
+obligation|責任|n.|Parents have an obligation to care for their children.
+prohibit|禁止する|v.|The rules prohibit smoking inside the building.
+forbid|禁じる|v.|School rules forbid the use of mobile phones in class.
+obey|従う|v.|Drivers must obey traffic signals at all times.
+violate|違反する|v.|Companies that violate the rules will be fined.
+society|社会|n.|Technology has changed modern society greatly.
+community|地域社会|n.|Volunteers support the local community every weekend.
+population|人口|n.|The population of the city is growing rapidly.
+citizen|市民|n.|Every citizen has the right to vote.
+government|政府|n.|The government announced a new tax plan.
+election|選挙|n.|The election will be held next month.
+vote|投票する|v.|Citizens vote for their representatives every four years.
+political|政治の|adj.|Political issues were discussed at the meeting.
+economic|経済の|adj.|Economic growth creates new jobs.
+culture|文化|n.|Japanese culture values harmony and respect.
+cultural|文化の|adj.|The festival celebrates cultural diversity.
+custom|習慣|n.|It is a custom to bow when greeting people.
+religion|宗教|n.|Religion plays an important role in many lives.
+poverty|貧困|n.|Many families still live in poverty.
+wealth|富|n.|The country gained wealth from trade.
+urban|都市の|adj.|Urban areas face serious traffic problems.
+rural|農村の|adj.|Life in rural villages is quiet and slow.
+elderly|高齢の|adj.|Elderly people need support from the community.
+generation|世代|n.|The younger generation uses smartphones daily.
+welfare|福祉|n.|The city increased spending on social welfare.
+volunteer|ボランティア|n.|Each volunteer helps at the food bank.
+charity|慈善団体|n.|She donated money to a local charity.
+equality|平等|n.|Equality between men and women is essential.
+freedom|自由|n.|Freedom of speech is protected by law.
+accomplish|成し遂げる|v.|You can accomplish a lot with steady effort.
+adapt|適応する|v.|Animals adapt to changes in their environment.
+admire|感心する|v.|I admire her courage and honesty.
+admit|認める|v.|He was honest enough to admit his mistake.
+afford|余裕がある|v.|We cannot afford a new car this year.
+anticipate|予測する|v.|We anticipate strong demand for the product.
+apologize|謝る|v.|You should apologize for being late.
+appreciate|感謝する|v.|I really appreciate your kind help.
+approach|近づく|v.|Please approach the desk when your name is called.
+argue|議論する|v.|They often argue about politics at dinner.
+attempt|試みる|v.|She will attempt to climb the mountain again.
+attract|引きつける|v.|Bright colors attract many insects.
+avoid|避ける|v.|Try to avoid making the same mistake.
+behave|振る舞う|v.|Children should behave politely in public.
+believe|信じる|v.|I believe that hard work brings success.
+blame|非難する|v.|Do not blame others for your own mistakes.
+combine|結合する|v.|Combine the flour and sugar in a bowl.
+communicate|意思疎通する|v.|Good leaders communicate clearly with their teams.
+concentrate|集中する|v.|Please concentrate on your work now.
+consist|成り立つ|v.|These groups consist of ten members in total.
+contribute|貢献する|v.|Everyone can contribute to a cleaner environment.
+convince|納得させる|v.|She tried to convince him to join the club.
+cooperate|協力する|v.|Countries must cooperate to solve global problems.
+criticize|批判する|v.|It is easy to criticize others without helping.
+deserve|値する|v.|You deserve a rest after such hard work.
+destroy|破壊する|v.|Fire can destroy a forest in a few hours.
+differ|異なる|v.|Opinions differ from person to person.
+disappear|消える|v.|The pain will disappear in a few days.
+discourage|落胆させる|v.|Do not discourage children from asking questions.
+emphasize|強調する|v.|Teachers emphasize the importance of daily practice.
+accurate|正確な|adj.|Accurate data are essential for this study.
+anxious|不安な|adj.|She felt anxious before the interview.
+brave|勇敢な|adj.|The brave firefighter rescued the child.
+confident|自信のある|adj.|He is confident about passing the examination.
+curious|好奇心旺盛な|adj.|Curious children ask many questions.
+generous|気前のよい|adj.|A generous donor gave money to the school.
+honest|正直な|adj.|An honest answer is always appreciated.
+modest|謙虚な|adj.|She is modest about her achievements.
+polite|礼儀正しい|adj.|Polite language is important in business.
+strict|厳しい|adj.|Our teacher is strict about deadlines.
+actually|実際は|adv.|The task is actually easier than it looks.
+eventually|最終的に|adv.|She eventually found a job she loved.
+gradually|徐々に|adv.|His health gradually improved over time.
+moreover|さらに|adv.|The plan is cheap and moreover it is simple.
+nevertheless|それにもかかわらず|adv.|It was raining and nevertheless we went hiking.
+otherwise|さもなければ|adv.|Hurry up otherwise you will miss the train.
+therefore|したがって|adv.|He studied hard and therefore passed the test.
+unfortunately|残念ながら|adv.|Unfortunately the meeting was canceled today.
+widely|広く|adv.|English is widely spoken around the world.
+highly|非常に|adv.|This product is highly recommended by experts.
+assemble|組み立てる|v.|Workers assemble the parts by hand.
+assign|割り当てる|v.|The manager assigned the task to a new member.
+attach|添付する|v.|Please attach the file to your email.
+await|待つ|v.|We await your reply.
+commence|開始する|v.|The ceremony will commence at ten.
+conclude|結論づける・終える|v.|We concluded the meeting at noon.
+consult|相談する|v.|Please consult your doctor before taking this medicine.
+convert|変換する|v.|This tool converts dollars into yen.
+decline|断る・減少する|v.|She declined the invitation politely.
+demonstrate|実演する・示す|v.|He demonstrated how to use the machine.
+eliminate|取り除く|v.|We eliminated unnecessary steps from the process.
+emerge|現れる|v.|A new problem emerged during the test.
+enable|可能にする|v.|This software enables us to share files easily.
+enhance|高める|v.|Regular practice enhances your skills.
+enroll|登録する・入学する|v.|She enrolled in a cooking course.
+equip|備え付ける|v.|The room is equipped with a large screen.
+exceed|超える|v.|Sales exceeded our expectations this year.
+facilitate|促進する・容易にする|v.|Good communication facilitates teamwork.
+highlight|強調する|v.|The report highlights the main risks.
+identify|特定する|v.|Please identify the cause of the error.`.trim().split("\n").map(l => l.split("|"));
 const PART5 = `品詞|The new system works very ____.|efficient|efficiency|efficiently|efficience|2|副詞が動詞worksを修飾します。
 品詞|She gave a ____ presentation.|clear|clearly|clarity|clearing|0|名詞presentationの前は形容詞です。
 品詞|The ____ of the product is high.|quality|qualify|qualified|qualitatively|0|冠詞theの後は名詞です。
@@ -2204,7 +2794,7 @@ function renderWords(){
     return true;
   });
   $("wordsCount").textContent = WORDS.length;
-  $("wordsStatus").textContent = "現在" + WORDS.length + "語（目標1,000語）・覚えた " +
+  $("wordsStatus").textContent = "現在" + WORDS.length + "語・覚えた " +
     learnedSet.size + "語・表示中 " + rows.length + "語";
   $("wordsBar").style.width = (WORDS.length ? learnedSet.size / WORDS.length * 100 : 0) + "%";
   $("wordsList").innerHTML = rows.length ? rows.map(w =>
