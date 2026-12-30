@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./tabipon-icon-192.png">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#14714f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,28 +17,36 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tikuwasaurusu.github.io/chem-simulators/trip.html">
 <style>
-  :root{--text:#1c1e21;--muted:#6e747c;--accent:#14714f;--border:#e2e4e7;--field:#cfd3d8;--soft:#f4f5f6;--danger:#b3261e}
+  :root{--text:#1c1e21;--muted:#6e747c;--accent:#14714f;--accent2:#2563a8;--accent2-soft:#e9f1f8;--border:#e2e4e7;--field:#cfd3d8;--soft:#f4f5f6;--danger:#b3261e}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff;color:var(--text);line-height:1.55;padding-bottom:76px;font-size:15px}
   main{max-width:600px;margin:0 auto;padding:20px 16px 8px}
-  header{margin:0}
+  header{margin:-20px -16px 0;padding:18px 16px 15px;background:var(--accent);color:#fff}
   h1{font-size:20px;font-weight:700;margin:0;letter-spacing:.01em}
-  .sub{color:var(--muted);margin:4px 0 6px;font-size:13px}
+  header .tag{font-size:12px;opacity:.85;margin-top:2px}
+  .sub{color:var(--muted);margin:12px 0 6px;font-size:13px}
   .card{border-top:1px solid var(--border);padding:18px 0 20px}
-  .card h2{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.06em;margin:0 0 12px}
+  .card h2{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.06em;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .card h2::before{content:"";width:4px;height:14px;background:var(--sec,var(--accent));flex:none}
+  .room-card{--sec:var(--accent2)} .member-card{--sec:#b8325f}
+  #panel-money{--sec:var(--accent)} #panel-roulette{--sec:#c05621} #panel-vote{--sec:#6b4fa1}
+  #panel-team{--sec:var(--accent2)} #panel-order{--sec:#0e7c86} #panel-dice{--sec:#b8325f}
+  .avatar{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;flex:none;line-height:1}
+  .avatar.sm{width:22px;height:22px;font-size:11px}
   .row{display:flex;gap:8px;align-items:center}
   .row.wrap{flex-wrap:wrap}
   input[type=text],input[type=number],select{font-size:16px;padding:10px 12px;border:1px solid var(--field);border-radius:6px;background:#fff;color:var(--text);min-height:44px;font-family:inherit}
   input[type=text]{flex:1;min-width:0}
-  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+  input:focus,select:focus{outline:2px solid var(--accent2);outline-offset:-1px;border-color:var(--accent2)}
   button{font-size:15px;font-weight:600;border:1px solid var(--accent);border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--accent);color:#fff;font-family:inherit}
   button:active{opacity:.85}
-  button.teal{background:#fff;color:var(--accent)}
+  button.teal{background:#fff;color:var(--accent2);border-color:var(--accent2)}
   button.ghost{background:#fff;color:#3c4046;border-color:var(--field)}
   button.small{padding:5px 12px;min-height:36px;font-size:14px}
   button:disabled{opacity:.4;cursor:default}
   #member-chips,#choice-chips,#vote-chips{flex-direction:column;align-items:stretch;gap:0}
-  .chip{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 2px;border-bottom:1px solid var(--border);font-weight:500}
+  .chip{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--border);font-weight:500}
+  .chip .chip-name{flex:1;min-width:0}
   .chip button{background:none;border:none;color:var(--muted);padding:2px 8px;min-height:32px;font-size:16px}
   .hint{color:var(--muted);font-size:13px;margin:8px 0 0}
   label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 5px}
@@ -46,33 +54,43 @@
   .full{width:100%}
   .targets{display:flex;flex-wrap:wrap;gap:8px}
   .targets label{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--field);border-radius:6px;padding:9px 12px;cursor:pointer;min-height:44px;background:#fff}
-  .targets label:has(input:checked){border-color:var(--accent);color:var(--accent);background:#eef5f1;font-weight:600}
-  .targets input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+  .targets label:has(input:checked){border-color:var(--c,var(--accent));color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 9%,#fff);font-weight:600}
+  .targets input{width:18px;height:18px;accent-color:var(--c,var(--accent));margin:0}
   .exp{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--border)}
   .exp .what{flex:1;min-width:0}
   .exp .what b{display:block;font-weight:600}
   .exp .what span{color:var(--muted);font-size:12px}
   .exp .amt{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
   .exp button{background:none;border:none;color:var(--muted);padding:6px 8px;min-height:40px}
-  .total{font-size:20px;font-weight:700;margin:14px 0 2px;font-variant-numeric:tabular-nums}
+  .total{font-size:20px;font-weight:700;margin:14px 0 2px;font-variant-numeric:tabular-nums;background:#eef5f1;border-left:4px solid var(--accent);padding:12px 14px}
+  #panel-vote .total{background:#f1edf8;border-left-color:#6b4fa1}
   .total small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:2px}
-  .settle{font-size:16px;font-weight:600;padding:11px 0;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+  .settle{font-size:16px;font-weight:600;padding:11px 0;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .settle .amt{margin-left:auto;font-size:17px}
   .settle .arrow{color:var(--muted);font-weight:400}
-  .big-result{font-size:34px;font-weight:700;text-align:center;padding:30px 8px;min-height:104px;display:flex;align-items:center;justify-content:center;word-break:break-all}
+  .big-result{font-size:34px;font-weight:700;text-align:center;padding:30px 8px;min-height:104px;display:flex;align-items:center;justify-content:center;word-break:break-all;border-radius:6px;margin:6px 0}
   .big-result.spin{color:var(--muted)}
-  .team{padding:11px 0;border-bottom:1px solid var(--border)}
-  .team b{font-weight:700}
-  ol.order{font-size:17px;line-height:2;margin:10px 0;padding-left:1.7em;font-variant-numeric:tabular-nums}
-  .dice-face{font-size:88px;text-align:center;line-height:1.25;min-height:112px}
+  .team{padding:12px 14px;border-bottom:1px solid var(--border);border-left:4px solid var(--tc,var(--accent2));background:color-mix(in srgb,var(--tc,var(--accent2)) 7%,#fff);margin-top:8px}
+  .team b{font-weight:700;color:var(--tc,var(--accent2))}
+  .team-members{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}
+  .team-member{display:inline-flex;align-items:center;gap:7px;font-weight:500}
+  ol.order{font-size:17px;margin:10px 0;padding-left:1.7em;font-variant-numeric:tabular-nums}
+  ol.order li{padding:7px 0;border-bottom:1px solid var(--border)}
+  ol.order li::marker{color:var(--c,var(--accent));font-weight:700}
+  ol.order .order-name{display:inline-flex;align-items:center;gap:9px;vertical-align:middle}
+  .dice-face{font-size:88px;text-align:center;line-height:1.25;min-height:112px;color:#b8325f}
   .stepper{display:flex;align-items:center;gap:16px;justify-content:center;margin:8px 0 14px}
   .stepper button{width:44px;height:44px;border-radius:6px;font-size:20px;padding:0;background:#fff;color:var(--text);border-color:var(--field)}
-  .stepper .n{font-size:28px;font-weight:700;min-width:84px;text-align:center;font-variant-numeric:tabular-nums}
+  .stepper .n{font-size:28px;font-weight:700;min-width:84px;text-align:center;font-variant-numeric:tabular-nums;color:var(--sec,var(--accent))}
   .stepper .n small{display:block;font-size:12px;color:var(--muted);font-weight:400}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
   nav.tabs button{flex:1;background:none;border:none;color:var(--muted);border-radius:0;padding:7px 2px 8px;font-size:11px;font-weight:500;min-height:56px}
   nav.tabs button .ic{display:block;line-height:0;margin-bottom:3px}
   nav.tabs button .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  nav.tabs button.on{color:var(--accent);font-weight:700}
+  nav.tabs button[data-panel=money]{--tab:var(--accent)} nav.tabs button[data-panel=roulette]{--tab:#c05621}
+  nav.tabs button[data-panel=vote]{--tab:#6b4fa1} nav.tabs button[data-panel=team]{--tab:var(--accent2)}
+  nav.tabs button[data-panel=order]{--tab:#0e7c86} nav.tabs button[data-panel=dice]{--tab:#b8325f}
+  nav.tabs button.on{color:var(--tab,var(--accent));font-weight:700;box-shadow:inset 0 3px 0 var(--tab,var(--accent))}
   section.panel{display:none}
   section.panel.on{display:block}
   #install-hint{border-top:1px solid var(--border);padding-top:16px;text-align:left}
@@ -82,16 +100,17 @@
   .undo-bar{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#22252a;color:#fff;padding:6px 6px 6px 16px;border-radius:6px;font-size:14px;display:none;align-items:center;gap:10px;z-index:21;white-space:nowrap}
   .undo-bar.show{display:flex}
   .undo-bar button{background:none;border:none;color:#7fd1ae;padding:8px 12px;min-height:40px;font-weight:700}
-  .vote-opt{display:block;width:100%;margin:8px 0;text-align:left;background:#fff;color:var(--text);border:1px solid var(--field);min-height:52px}
+  .vote-opt{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;text-align:left;background:#fff;color:var(--text);border:1px solid var(--field);border-left:4px solid var(--c,#6b4fa1);min-height:52px}
   .bar-row{margin:12px 0}
   .bar-row .bar-label{display:flex;justify-content:space-between;font-weight:600;font-variant-numeric:tabular-nums}
   .bar-track{height:6px;background:var(--soft);margin-top:5px}
-  .bar-fill{height:100%;background:var(--accent);transition:width .4s}
+  .bar-fill{height:100%;background:var(--c,#6b4fa1);transition:width .4s}
+  .bar-label .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c,#6b4fa1);margin-right:8px}
   .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
   .confetti i{position:absolute;top:-16px;width:8px;height:12px;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
   /* 部屋 */
-  .room-code{font-size:30px;font-weight:700;letter-spacing:.3em;text-align:center;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+  .room-code{font-size:30px;font-weight:700;letter-spacing:.3em;text-align:center;margin:2px 0 4px;font-variant-numeric:tabular-nums;color:var(--accent2)}
   .status{font-size:13px;text-align:center;margin:6px 0;color:var(--muted)}
   .status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#b6bbc2;margin-right:6px}
   .status.ok{color:var(--accent)}.status.ok .dot{background:var(--accent)}
@@ -104,14 +123,14 @@
   .recent-item .code{font-weight:700;letter-spacing:.18em;flex:1;font-variant-numeric:tabular-nums}
   .recent-item button{min-height:36px}
   details.howto{margin-top:14px}
-  details.howto summary{font-weight:600;cursor:pointer;color:var(--accent);min-height:32px;font-size:14px}
+  details.howto summary{font-weight:600;cursor:pointer;color:var(--accent2);min-height:32px;font-size:14px}
   details.howto ol{margin:8px 0;padding-left:1.5em}
   details.howto p{margin:6px 0}
 </style>
 </head>
 <body>
 <main>
-  <header><h1>たびポン</h1></header>
+  <header><h1>たびポン</h1><div class="tag">割り勘・ルーレット・投票</div></header>
   <p class="sub">支出を入れると精算が自動で出ます。部屋を作ってリンクを送れば、全員のスマホから追加できてリアルタイムに同期します。登録不要。</p>
 
   <div class="banner" id="conn-banner" hidden></div>
@@ -151,7 +170,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card member-card">
     <h2>メンバー</h2>
     <div class="row wrap" id="member-chips"></div>
     <div class="row" style="margin-top:10px">
@@ -311,6 +330,18 @@ let room = null; // {code, expiresAt(ms|null), unsubs:[関数]}
 let fb = null;   // Firebaseモジュール＋db（遅延読み込み）
 
 const memberNames = () => members.map(m => m.name);
+/* メンバー・選択肢・チームの色（彩度を抑えた実用系パレット） */
+const PALETTE = ["#14714f","#2563a8","#c05621","#6b4fa1","#b8325f","#0e7c86","#a16207","#4d7c0f","#9a3412","#334e9e"];
+function colorForName(name) {
+  const i = members.findIndex(m => m.name === name);
+  if (i >= 0) return PALETTE[i % PALETTE.length];
+  let h = 0; for (const ch of String(name)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+}
+const avatarHTML = (name, small) =>
+  `<span class="avatar${small ? " sm" : ""}" style="background:${colorForName(name)}" aria-hidden="true">${esc([...String(name)][0] || "?")}</span>`;
+const dotHTML = (name, color) =>
+  `<span class="avatar" style="background:${color}" aria-hidden="true">${esc([...String(name)][0] || "?")}</span>`;
 const isExpired = () => !!(room && room.expiresAt && Date.now() > room.expiresAt);
 function canEdit() {
   if (isExpired()) { toast("この部屋は期限切れです（見るだけできます）"); return false; }
@@ -672,7 +703,7 @@ async function guardRemote(fn) {
 /* ---- メンバー ---- */
 function renderMembers() {
   $("member-chips").innerHTML = members.length
-    ? members.map(m => `<span class="chip">${esc(m.name)}<button data-del="${esc(m.id)}" aria-label="${esc(m.name)}を削除">×</button></span>`).join("")
+    ? members.map(m => `<span class="chip">${avatarHTML(m.name)}<span class="chip-name">${esc(m.name)}</span><button data-del="${esc(m.id)}" aria-label="${esc(m.name)}を削除">×</button></span>`).join("")
     : "";
   $("member-hint").textContent = members.length
     ? members.length + "人。全機能で共通です。" + (room ? "（部屋の全員に同期中）" : "")
@@ -688,7 +719,7 @@ function renderMembers() {
       : null;
   };
   const mkTargets = prev => members.map(m =>
-    `<label><input type="checkbox" value="${esc(m.name)}"${!prev || prev.checked.has(m.name) || !prev.known.has(m.name) ? " checked" : ""}>${esc(m.name)}</label>`).join("");
+    `<label style="--c:${colorForName(m.name)}"><input type="checkbox" value="${esc(m.name)}"${!prev || prev.checked.has(m.name) || !prev.known.has(m.name) ? " checked" : ""}>${avatarHTML(m.name, true)}${esc(m.name)}</label>`).join("");
   $("exp-targets").innerHTML = mkTargets(prevState("exp-targets"));
   $("roulette-targets").innerHTML = mkTargets(prevState("roulette-targets"));
   document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteMember(b.dataset.del));
@@ -734,8 +765,8 @@ function renderExpenses() {
   $("settle-card").hidden = !has;
   if (!has) return;
   $("exp-list").innerHTML = expenses.map(e =>
-    `<div class="exp"><div class="what"><b>${esc(e.what)}</b>` +
-    `<span>${esc(e.payer)}が払った／${e.targets.map(esc).join("・")}で割り勘</span></div>` +
+    `<div class="exp">${avatarHTML(e.payer)}<div class="what"><b>${esc(e.what)}</b>` +
+    `<span><b style="color:${colorForName(e.payer)}">${esc(e.payer)}</b>が払った／${e.targets.map(esc).join("・")}で割り勘</span></div>` +
     `<div class="amt">${yen(e.amount)}</div>` +
     `<button data-exp-del="${esc(e.id)}" aria-label="削除">×</button></div>`).join("");
   document.querySelectorAll("[data-exp-del]").forEach(b =>
@@ -746,7 +777,7 @@ function renderExpenses() {
   const transfers = settleTransfers(computeBalances(memberNames(), expenses));
   $("settle-list").innerHTML = transfers.length
     ? transfers.map(t =>
-        `<div class="settle">${esc(t.from)} <span class="arrow">→</span> ${esc(t.to)}　${yen(t.amount)}</div>`).join("")
+        `<div class="settle">${avatarHTML(t.from, true)}${esc(t.from)} <span class="arrow">→</span> ${avatarHTML(t.to, true)}${esc(t.to)}<span class="amt">${yen(t.amount)}</span></div>`).join("")
     : `<div class="settle">精算なし（ちょうど割り切れています）</div>`;
 }
 async function addExpense() {
@@ -834,7 +865,7 @@ $("exp-clear").onclick = async () => {
 function confetti() {
   const box = document.createElement("div");
   box.className = "confetti";
-  const colors = ["#14714f", "#3c4046", "#9aa1a9", "#c9a227"];
+  const colors = PALETTE;
   for (let i = 0; i < 70; i++) {
     const piece = document.createElement("i");
     piece.style.left = Math.random() * 100 + "vw";
@@ -846,11 +877,12 @@ function confetti() {
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 3600);
 }
-function spinRoulette(pool, resultEl, goBtn, skipBtn) {
+function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor) {
   const winner = pool[Math.floor(Math.random() * pool.length)];
   goBtn.disabled = true;
   skipBtn.hidden = false;
   resultEl.classList.add("spin");
+  resultEl.style.color = ""; resultEl.style.background = "";
   let delay = 55, elapsed = 0, timer = null, done = false;
   const finish = () => {
     if (done) return;
@@ -858,6 +890,11 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn) {
     clearTimeout(timer);
     resultEl.textContent = winner;
     resultEl.classList.remove("spin");
+    if (colorFor) {
+      const c = colorFor(winner);
+      resultEl.style.color = c;
+      resultEl.style.background = `color-mix(in srgb, ${c} 10%, #fff)`;
+    }
     goBtn.disabled = false;
     skipBtn.hidden = true;
     if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
@@ -876,13 +913,13 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn) {
 $("roulette-go").onclick = () => {
   const pool = [...$("roulette-targets").querySelectorAll("input:checked")].map(c => c.value);
   if (!pool.length) { toast("メンバーを選んでください"); return; }
-  spinRoulette(pool, $("roulette-result"), $("roulette-go"), $("roulette-skip"));
+  spinRoulette(pool, $("roulette-result"), $("roulette-go"), $("roulette-skip"), colorForName);
 };
 
 /* ---- 選択肢ルーレット（部屋では共有） ---- */
 function renderChoices() {
-  $("choice-chips").innerHTML = choices.map(c =>
-    `<span class="chip">${esc(c.name)}<button data-choice-del="${esc(c.id)}" aria-label="${esc(c.name)}を削除">×</button></span>`).join("");
+  $("choice-chips").innerHTML = choices.map((c, i) =>
+    `<span class="chip">${dotHTML(c.name, PALETTE[i % PALETTE.length])}<span class="chip-name">${esc(c.name)}</span><button data-choice-del="${esc(c.id)}" aria-label="${esc(c.name)}を削除">×</button></span>`).join("");
   document.querySelectorAll("[data-choice-del]").forEach(b =>
     b.onclick = () => deleteChoice(b.dataset.choiceDel));
 }
@@ -915,7 +952,8 @@ $("choice-add").onclick = addChoice;
 $("choice-name").addEventListener("keydown", e => { if (e.key === "Enter") addChoice(); });
 $("choice-go").onclick = () => {
   if (choices.length < 2) { toast("選択肢を2つ以上入れてください"); return; }
-  spinRoulette(choices.map(c => c.name), $("choice-result"), $("choice-go"), $("choice-skip"));
+  spinRoulette(choices.map(c => c.name), $("choice-result"), $("choice-go"), $("choice-skip"),
+    name => PALETTE[Math.max(0, choices.findIndex(c => c.name === name)) % PALETTE.length]);
 };
 
 /* ---- 匿名投票（この端末で完結） ---- */
@@ -923,8 +961,8 @@ let voteOptions = [], votePeople = 3, voteState = null;
 try { voteOptions = JSON.parse(localStorage.getItem("tabipon-vote-options") || "[]"); } catch (e) { voteOptions = []; }
 function saveVoteOptions() { try { localStorage.setItem("tabipon-vote-options", JSON.stringify(voteOptions)); } catch (e) {} }
 function renderVoteOptions() {
-  $("vote-chips").innerHTML = voteOptions.map(c =>
-    `<span class="chip">${esc(c)}<button data-vote-del="${esc(c)}" aria-label="${esc(c)}を削除">×</button></span>`).join("");
+  $("vote-chips").innerHTML = voteOptions.map((c, i) =>
+    `<span class="chip">${dotHTML(c, PALETTE[i % PALETTE.length])}<span class="chip-name">${esc(c)}</span><button data-vote-del="${esc(c)}" aria-label="${esc(c)}を削除">×</button></span>`).join("");
   document.querySelectorAll("[data-vote-del]").forEach(b => b.onclick = () => {
     voteOptions = voteOptions.filter(c => c !== b.dataset.voteDel);
     saveVoteOptions(); renderVoteOptions();
@@ -951,7 +989,7 @@ function renderVoteStep() {
     area.innerHTML = `<div class="total">${winners.length > 1 ? "同点: " : "決定: "}${winners.map(esc).join("・")}</div>` +
       voteOptions.map((c, i) => {
         const pct = votePeople ? Math.round(voteState.counts[i] / votePeople * 100) : 0;
-        return `<div class="bar-row"><div class="bar-label"><span>${esc(c)}</span><span>${voteState.counts[i]}票（${pct}%）</span></div>` +
+        return `<div class="bar-row" style="--c:${PALETTE[i % PALETTE.length]}"><div class="bar-label"><span><span class="dotc"></span>${esc(c)}</span><span>${voteState.counts[i]}票（${pct}%）</span></div>` +
           `<div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
       }).join("") +
       `<button id="vote-again" class="ghost full" style="margin-top:10px">もう一度投票する</button>`;
@@ -960,7 +998,7 @@ function renderVoteStep() {
     return;
   }
   area.innerHTML = `<div class="total">${voteState.turn + 1}人目<small>スマホを渡して、選んでタップ（票数は見えません）</small></div>` +
-    voteOptions.map((c, i) => `<button class="vote-opt" data-vote-pick="${i}">${esc(c)}</button>`).join("");
+    voteOptions.map((c, i) => `<button class="vote-opt" style="--c:${PALETTE[i % PALETTE.length]}" data-vote-pick="${i}">${dotHTML(c, PALETTE[i % PALETTE.length])}${esc(c)}</button>`).join("");
   area.querySelectorAll("[data-vote-pick]").forEach(b => b.onclick = () => {
     voteState.counts[Number(b.dataset.votePick)]++;
     voteState.turn++;
@@ -989,7 +1027,8 @@ $("team-go").onclick = () => {
   clampTeamCount();
   lastTeams = splitTeams(memberNames(), teamCount);
   $("team-result").innerHTML = lastTeams.map((t, i) =>
-    `<div class="team"><b>${i + 1}組</b>（${t.length}人）: ${t.map(esc).join("、")}</div>`).join("");
+    `<div class="team" style="--tc:${PALETTE[i % PALETTE.length]}"><b>${i + 1}組</b>（${t.length}人）` +
+    `<div class="team-members">${t.map(m => `<span class="team-member">${avatarHTML(m, true)}${esc(m)}</span>`).join("")}</div></div>`).join("");
   $("team-copy").hidden = false;
 };
 $("team-copy").onclick = () => {
@@ -1002,7 +1041,8 @@ let lastOrder = null;
 $("order-go").onclick = () => {
   if (!members.length) { toast("メンバーを入れてください"); return; }
   lastOrder = shuffle(memberNames());
-  $("order-result").innerHTML = lastOrder.map(m => `<li>${esc(m)}</li>`).join("");
+  $("order-result").innerHTML = lastOrder.map(m =>
+    `<li style="--c:${colorForName(m)}"><span class="order-name">${avatarHTML(m, true)}${esc(m)}</span></li>`).join("");
   $("order-copy").hidden = false;
 };
 $("order-copy").onclick = () => {
@@ -1021,11 +1061,13 @@ function animateFace(finalText, faces) {
   }, 70);
 }
 $("dice-go").onclick = () => {
+  $("dice-face").style.color = "#b8325f";
   const v = 1 + Math.floor(Math.random() * 6);
   animateFace(DICE[v - 1] + " " + v, DICE);
 };
 $("coin-go").onclick = () => {
   const heads = Math.random() < 0.5;
+  $("dice-face").style.color = "#a16207";
   animateFace(heads ? "表" : "裏", ["表", "裏"]);
 };
 
