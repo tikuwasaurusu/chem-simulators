@@ -392,6 +392,11 @@
     <p class="hint">部屋に参加すると、この名前で自動的にメンバーに入ります。本名でなくニックネームで大丈夫です。あとから右上の設定ボタンで変更できます。</p>
     <input type="text" id="my-name-input" placeholder="名前（ニックネームでOK）" maxlength="20" autocomplete="off">
     <p class="hint" id="name-modal-note"></p>
+    <div class="row" style="align-items:center;margin-top:14px">
+      <span style="flex:1;font-size:14px;font-weight:600">ルーレットの効果音</span>
+      <button id="sound-toggle" class="ghost" type="button">音 ON</button>
+    </div>
+    <p class="hint">音が出ないときは、iPhoneのマナーモード（消音スイッチ）と音量を確認してください。</p>
     <div class="modal-actions">
       <button id="name-skip" class="ghost">あとで</button>
       <button id="name-save">登録する</button>
@@ -1130,50 +1135,89 @@ function rollRarity() {
   for (const x of RARITIES) { if ((r -= x.weight) < 0) return x; }
   return RARITIES[0];
 }
-let gachaMuted = localStorage.getItem("tabipon-gacha-muted") === "1";
-let audioCtx = null;
-function gachaAudio() {
-  if (gachaMuted) return null;
+let gachaMuted = localStorage.getItem("tabipon-gacha-muted") === "1"; // 初期値は音あり
+let audioCtx = null, masterGain = null;
+// iPhone対策: 「回す」タップの同期処理内で呼ぶこと。
+// - audioSession を playback にするとマナーモードでも鳴る（iOS 17以降）
+// - 無音バッファを1回鳴らして AudioContext をアンロックする
+function unlockAudio() {
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+  } catch (e) {}
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 8;
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.9;
+      masterGain.connect(comp).connect(audioCtx.destination);
+    }
+    if (audioCtx.state !== "running") {
+      audioCtx.resume();
+      const buf = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtx.destination);
+      src.start(0);
+    }
     return audioCtx;
   } catch (e) { return null; }
 }
-function tone(freqFrom, freqTo, dur, type, gain, delay) {
+function gachaAudio() {
+  if (gachaMuted) return null;
+  return unlockAudio();
+}
+// resume完了を待ってから予約する（suspended中に予約するとiOSで鳴らないことがある）
+function withAudio(fn) {
   const ctx = gachaAudio(); if (!ctx) return;
-  const t = ctx.currentTime + (delay || 0);
-  const o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = type || "sine";
-  o.frequency.setValueAtTime(freqFrom, t);
-  o.frequency.exponentialRampToValueAtTime(Math.max(1, freqTo), t + dur);
-  g.gain.setValueAtTime(gain || 0.12, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(ctx.destination);
-  o.start(t); o.stop(t + dur + 0.02);
+  if (ctx.state === "running") fn(ctx);
+  else ctx.resume().then(() => fn(ctx)).catch(() => {});
+}
+function tone(freqFrom, freqTo, dur, type, gain, delay) {
+  withAudio(ctx => {
+    const t = ctx.currentTime + (delay || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freqFrom, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(1, freqTo), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain || 0.2, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(masterGain);
+    o.start(t); o.stop(t + dur + 0.02);
+  });
 }
 function noiseBurst(dur, gain) {
-  const ctx = gachaAudio(); if (!ctx) return;
-  const len = Math.floor(ctx.sampleRate * dur);
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-  const src = ctx.createBufferSource(); src.buffer = buf;
-  const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
-  const g = ctx.createGain(); g.gain.value = gain;
-  src.connect(f).connect(g).connect(ctx.destination);
-  src.start();
+  withAudio(ctx => {
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1400;
+    const g = ctx.createGain(); g.gain.value = gain;
+    src.connect(f).connect(g).connect(masterGain);
+    src.start();
+  });
 }
-function updateMuteBtn() { $("gacha-mute").textContent = gachaMuted ? "音 OFF" : "音 ON"; }
-$("gacha-mute").onclick = (e) => {
-  e.stopPropagation();
-  gachaMuted = !gachaMuted;
-  localStorage.setItem("tabipon-gacha-muted", gachaMuted ? "1" : "0");
+function updateMuteBtn() {
+  $("gacha-mute").textContent = gachaMuted ? "音 OFF" : "音 ON";
+  const st = $("sound-toggle");
+  if (st) st.textContent = gachaMuted ? "音 OFF" : "音 ON";
+}
+function setMuted(m) {
+  gachaMuted = m;
+  try { localStorage.setItem("tabipon-gacha-muted", m ? "1" : "0"); } catch (e) {}
   updateMuteBtn();
-};
+  if (!m) { unlockAudio(); tone(880, 1320, 0.18, "triangle", 0.25); } // ONにしたら確認音
+}
+$("gacha-mute").onclick = (e) => { e.stopPropagation(); setMuted(!gachaMuted); };
+$("sound-toggle").onclick = () => setMuted(!gachaMuted);
 updateMuteBtn();
 
 function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
+  unlockAudio(); // タップの同期処理内でAudioContextを起こす（iOS必須）
   // 抽選はタップ瞬間に確定。演出は見せるだけ
   const winner = pool[Math.floor(Math.random() * pool.length)];
   const rarity = rollRarity();
@@ -1243,11 +1287,11 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     if (!reduced) {
       flashEl.classList.remove("go"); void flashEl.offsetWidth; flashEl.classList.add("go");
       spawnBurst();
-      noiseBurst(0.5, 0.25);
-      tone(160, 40, 0.5, "sine", 0.3);
+      noiseBurst(0.5, 0.5);
+      tone(160, 40, 0.5, "sine", 0.55);
       const notes = [523, 659, 784, 1047, 1319];
       const n = 2 + promoStage;
-      for (let i = 0; i < n; i++) tone(notes[i], notes[i], 0.35, "triangle", 0.14, 0.08 + i * 0.11);
+      for (let i = 0; i < n; i++) tone(notes[i], notes[i], 0.4, "triangle", 0.24, 0.08 + i * 0.11);
       confetti();
       if (navigator.vibrate) navigator.vibrate(promoStage >= 2 ? [80, 50, 80, 50, 200] : [60, 40, 120]);
     }
@@ -1284,7 +1328,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     return;
   }
 
-  tone(180, 900, 1.9, "sawtooth", 0.045); // 溜め音
+  tone(180, 900, 1.9, "sawtooth", 0.10); // 溜め音
   const frame = (now) => {
     if (closed) return;
     const t = now - started;
@@ -1300,7 +1344,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
       if (now - lastShuffle > shuffleGap) {
         lastShuffle = now;
         nameEl.textContent = pool[Math.floor(Math.random() * pool.length)];
-        tone(700 + Math.random() * 500, 700, 0.04, "square", 0.02);
+        tone(700 + Math.random() * 500, 700, 0.05, "square", 0.06);
         shuffleGap = Math.min(190, shuffleGap * 1.045);
       }
       if (phase === "promote") {
