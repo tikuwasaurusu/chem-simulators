@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="たびポン">
 <title>たびポン｜旅行の割り勘・ルーレット・投票</title>
-<meta name="description" content="たびポン。旅行や飲み会の割り勘・精算を自動計算。部屋を作ってリンクを送れば、全員のスマホから支出を追加できてリアルタイムに同期。ルーレット・匿名投票・チーム分け・順番決め・サイコロも入り。登録不要。">
+<meta name="description" content="たびポン。旅行や飲み会の割り勘・精算を自動計算。部屋を作ってリンクを送れば、全員のスマホから支出を追加できてリアルタイムに同期。ルーレット・匿名投票・チーム分け・順番決め・サイコロも入り。アカウント登録不要。">
 <meta property="og:title" content="たびポン｜旅行の割り勘・ルーレット・投票">
 <meta property="og:description" content="たびポン。部屋のリンクを送れば全員で支出を追加できて、精算が自動で出る。ルーレット・匿名投票・チーム分け・順番決めも。">
 <meta property="og:type" content="website">
@@ -24,6 +24,20 @@
   header{margin:-20px -16px 0;padding:20px 18px 17px;background:var(--accent);color:#fff;border-radius:0 0 16px 16px}
   h1{font-size:20px;font-weight:700;margin:0;letter-spacing:.01em}
   header .tag{font-size:12px;opacity:.85;margin-top:2px}
+  header{display:flex;align-items:center;gap:12px}
+  header .head-main{flex:1;min-width:0}
+  .me-btn{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:7px 12px 7px 8px;min-height:40px;font-size:13px;font-weight:600;max-width:46vw}
+  .me-btn .me-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .me-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .you-badge{font-size:11px;font-weight:700;color:var(--accent);background:#ecf3ed;border-radius:999px;padding:2px 8px;flex:none}
+  .modal-overlay{position:fixed;inset:0;background:rgba(58,51,44,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:40}
+  .modal-overlay[hidden]{display:none}
+  .modal-card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 36px rgba(96,74,48,.22);padding:22px 20px;width:100%;max-width:400px}
+  .modal-card h2{font-size:18px;margin:0 0 6px}
+  .modal-card .hint{margin:0 0 14px}
+  .modal-card input{width:100%}
+  .modal-actions{display:flex;gap:8px;margin-top:16px}
+  .modal-actions button{flex:1}
   .sub{color:var(--muted);margin:14px 2px 4px;font-size:13px}
   .card{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:18px 16px 20px;margin:14px 0}
   .card h2{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.06em;margin:0 0 12px;display:flex;align-items:center;gap:8px}
@@ -131,8 +145,15 @@
 </head>
 <body>
 <main>
-  <header><h1>たびポン</h1><div class="tag">割り勘・ルーレット・投票</div></header>
-  <p class="sub">支出を入れると精算が自動で出ます。部屋を作ってリンクを送れば、全員のスマホから追加できてリアルタイムに同期します。登録不要。</p>
+  <header>
+    <div class="head-main"><h1>たびポン</h1><div class="tag">割り勘・ルーレット・投票</div></div>
+    <button class="me-btn" id="settings-btn" aria-label="名前の設定">
+      <span class="avatar sm" id="me-avatar" style="background:rgba(255,255,255,.25)" aria-hidden="true">?</span>
+      <span class="me-name" id="me-name-label">名前未登録</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+    </button>
+  </header>
+  <p class="sub">支出を入れると精算が自動で出ます。部屋を作ってリンクを送れば、全員のスマホから追加できてリアルタイムに同期します。アカウント登録不要。</p>
 
   <div class="banner" id="conn-banner" hidden></div>
 
@@ -153,7 +174,7 @@
         <ol>
           <li>代表が「部屋を作る」を押して、招待リンクをLINEなどで送る</li>
           <li>受け取った人はリンクを開くだけで同じ部屋に入れる</li>
-          <li>メンバーを登録して、払った人が支出を追加していく</li>
+          <li>名前を登録すると自動でメンバーに入るので、払った人が支出を追加していく</li>
           <li>最後に「精算」を見て、表示どおりに払えば終わり</li>
         </ol>
         <p>名前はニックネームで大丈夫です。リンク（部屋コード）を知っている人は誰でも見て編集できるので、知らない人には送らないでください。部屋は作成から30日で期限切れになり、見るだけになります。</p>
@@ -300,6 +321,19 @@
   </script>
 </main>
 
+<div class="modal-overlay" id="name-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="name-modal-title">
+    <h2 id="name-modal-title">名前を登録</h2>
+    <p class="hint">部屋に参加すると、この名前で自動的にメンバーに入ります。本名でなくニックネームで大丈夫です。あとから右上の設定ボタンで変更できます。</p>
+    <input type="text" id="my-name-input" placeholder="名前（ニックネームでOK）" maxlength="20" autocomplete="off">
+    <p class="hint" id="name-modal-note"></p>
+    <div class="modal-actions">
+      <button id="name-skip" class="ghost">あとで</button>
+      <button id="name-save">登録する</button>
+    </div>
+  </div>
+</div>
+
 <nav class="tabs" id="tabs">
   <button data-panel="money" class="on"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 7.5 12 12l3.5-4.5M12 12v5M9.3 14h5.4"/></svg></span>割り勘</button>
   <button data-panel="roulette"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.5" fill="currentColor"/></svg></span>ルーレット</button>
@@ -327,7 +361,9 @@ const ROOM_DAYS = 30;
 let members = [];
 let expenses = [];
 let choices = [];
-let room = null; // {code, expiresAt(ms|null), unsubs:[関数]}
+let room = null; // {code, expiresAt(ms|null), unsubs:[関数], selfJoinAttempted}
+let myName = "";
+try { myName = (localStorage.getItem("tabipon-username") || "").trim().slice(0, LIMITS.name); } catch (e) {}
 let fb = null;   // Firebaseモジュール＋db（遅延読み込み）
 
 const memberNames = () => members.map(m => m.name);
@@ -371,6 +407,107 @@ function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
   setTimeout(() => t.classList.remove("show"), 2200);
 }
+/* ---- ユーザーネーム ---- */
+function renderMe() {
+  $("me-name-label").textContent = myName || "名前未登録";
+  $("me-avatar").textContent = myName ? [...myName][0] : "?";
+  $("me-avatar").style.background = myName ? colorForName(myName) : "rgba(255,255,255,.25)";
+}
+function loadRoomSelfNames() {
+  try { return JSON.parse(localStorage.getItem("tabipon-room-self-names") || "{}"); }
+  catch (e) { return {}; }
+}
+function recordRoomSelfName(code, name) {
+  const all = loadRoomSelfNames();
+  all[code] = name;
+  try { localStorage.setItem("tabipon-room-self-names", JSON.stringify(all)); } catch (e) {}
+}
+/* ローカルモードでは自分の名前をメンバー先頭に自動追加（既にいれば何もしない） */
+function ensureSelfLocal() {
+  if (room || !myName) return;
+  if (members.some(m => m.name === myName)) return;
+  if (members.length >= LIMITS.members) return;
+  members.unshift({id: uid(), name: myName});
+  saveLocal();
+}
+/* 部屋に参加したら自分の名前を一度だけ自動追加する。
+   参加済みの部屋（記録あり）では追加しないので、名前変更後の再参加や
+   自分を削除した後の再追加ループは起きない。 */
+async function maybeAutoAddSelfToRoom(fromCache) {
+  if (!room || !myName || isExpired() || fromCache) return;
+  if (loadRoomSelfNames()[room.code]) return;
+  if (members.some(m => m.name === myName)) { recordRoomSelfName(room.code, myName); return; }
+  if (room.selfJoinAttempted) return;
+  if (members.length >= LIMITS.members) { room.selfJoinAttempted = true; return; }
+  room.selfJoinAttempted = true;
+  recordRoomSelfName(room.code, myName);
+  try { await remoteAdd("members", {name: myName}); }
+  catch (e) {
+    room.selfJoinAttempted = false;
+    const all = loadRoomSelfNames(); delete all[room.code];
+    try { localStorage.setItem("tabipon-room-self-names", JSON.stringify(all)); } catch (err) {}
+    showConnError(e);
+  }
+}
+let nameDialogMode = "first"; // first | settings
+function openNameDialog(mode) {
+  nameDialogMode = mode;
+  $("name-modal-title").textContent = myName ? "名前を変更" : "名前を登録";
+  $("name-save").textContent = myName ? "変更する" : "登録する";
+  $("name-skip").textContent = mode === "first" ? "あとで" : "キャンセル";
+  $("my-name-input").value = myName;
+  $("name-modal-note").textContent = room
+    ? "いま入っている部屋のメンバー名は変わりません（支出の記録を壊さないため）。新しい名前は、次に参加する別の部屋から反映されます。"
+    : "この端末のメンバー名と支出の記録にも反映されます。";
+  $("name-modal").hidden = false;
+  setTimeout(() => $("my-name-input").focus(), 50);
+}
+function closeNameDialog() { $("name-modal").hidden = true; }
+function saveMyName() {
+  const name = $("my-name-input").value.trim().slice(0, LIMITS.name);
+  if (!name) { toast("名前を入れてください"); return; }
+  const old = myName;
+  if (!room && old && old !== name && members.some(m => m.name === name) &&
+      (members.some(m => m.name === old) ||
+       expenses.some(e => e.payer === old || e.targets.includes(old)))) {
+    toast("同じ名前のメンバーがいます。別の名前にしてください");
+    return;
+  }
+  myName = name;
+  try {
+    localStorage.setItem("tabipon-username", name);
+    localStorage.removeItem("tabipon-username-skipped");
+  } catch (e) {}
+  if (!room && old && old !== name) {
+    // ローカルではメンバー名と支出（支払い者・対象）をまとめて追随させる
+    members.forEach(m => { if (m.name === old) m.name = name; });
+    expenses.forEach(e => {
+      if (e.payer === old) e.payer = name;
+      e.targets = e.targets.map(t => t === old ? name : t);
+    });
+    saveLocal();
+  }
+  closeNameDialog();
+  renderMe();
+  if (room) maybeAutoAddSelfToRoom(false);
+  else { ensureSelfLocal(); renderMembers(); renderExpenses(); }
+  toast(old && old !== name ? "名前を変更しました" : "名前を登録しました");
+}
+$("settings-btn").onclick = () => openNameDialog("settings");
+$("name-save").onclick = saveMyName;
+$("my-name-input").addEventListener("keydown", e => { if (e.key === "Enter") saveMyName(); });
+$("name-skip").onclick = () => {
+  if (nameDialogMode === "first") {
+    try { localStorage.setItem("tabipon-username-skipped", "1"); } catch (e) {}
+  }
+  closeNameDialog();
+};
+$("name-modal").addEventListener("click", e => {
+  if (e.target === $("name-modal")) $("name-skip").click();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("name-modal").hidden) $("name-skip").click();
+});
 let undoTimer = null;
 function offerUndo(msg, restore) {
   const bar = $("undo-bar");
@@ -590,7 +727,8 @@ function subscribeRoom() {
   const q = name => fb.query(subRef(name), fb.orderBy("createdAt"));
   room.unsubs.push(fb.onSnapshot(q("members"), snap => {
     members = snap.docs.map(d => ({id: d.id, name: d.data().name}));
-    metaStatus(snap); renderMembers(); renderExpenses();
+    metaStatus(snap); renderMembers(); renderExpenses(); renderMe();
+    maybeAutoAddSelfToRoom(snap.metadata.fromCache);
   }, onErr));
   room.unsubs.push(fb.onSnapshot(q("expenses"), snap => {
     expenses = snap.docs.map(d => {
@@ -666,7 +804,8 @@ function leaveRoom() {
   room = null;
   clearConnError();
   loadLocal();
-  renderMembers(); renderExpenses(); renderChoices();
+  ensureSelfLocal();
+  renderMembers(); renderExpenses(); renderChoices(); renderMe();
   history.replaceState(null, "", location.pathname);
   renderRoomCard();
   toast("部屋を出ました（この端末だけのモード）");
@@ -704,7 +843,7 @@ async function guardRemote(fn) {
 /* ---- メンバー ---- */
 function renderMembers() {
   $("member-chips").innerHTML = members.length
-    ? members.map(m => `<span class="chip">${avatarHTML(m.name)}<span class="chip-name">${esc(m.name)}</span><button data-del="${esc(m.id)}" aria-label="${esc(m.name)}を削除">×</button></span>`).join("")
+    ? members.map(m => `<span class="chip">${avatarHTML(m.name)}<span class="chip-name">${esc(m.name)}</span>${m.name === myName ? `<span class="you-badge">あなた</span>` : ""}<button data-del="${esc(m.id)}" aria-label="${esc(m.name)}を削除">×</button></span>`).join("")
     : "";
   $("member-hint").textContent = members.length
     ? members.length + "人。全機能で共通です。" + (room ? "（部屋の全員に同期中）" : "")
@@ -712,6 +851,7 @@ function renderMembers() {
   const prevPayer = $("exp-payer").value;
   $("exp-payer").innerHTML = members.map(m => `<option>${esc(m.name)}</option>`).join("");
   if (memberNames().includes(prevPayer)) $("exp-payer").value = prevPayer;
+  else if (myName && memberNames().includes(myName)) $("exp-payer").value = myName;
   const prevState = id => {
     const boxes = [...$(id).querySelectorAll("input")];
     return boxes.length
@@ -799,6 +939,7 @@ async function addExpense() {
     expenses.push({id: uid(), what, amount, payer, targets});
     saveLocal(); renderExpenses();
   }
+  if (myName && memberNames().includes(myName)) $("exp-payer").value = myName;
   toast("追加しました");
 }
 async function deleteExpense(id) {
@@ -1082,10 +1223,15 @@ $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
 
 /* ---- 初期化 ---- */
 loadLocal();
+ensureSelfLocal();
 renderMembers();
 renderExpenses();
 renderChoices();
 renderRoomCard();
+renderMe();
+let nameSkipped = false;
+try { nameSkipped = localStorage.getItem("tabipon-username-skipped") === "1"; } catch (e) {}
+if (!myName && !nameSkipped) openNameDialog("first");
 const roomParam = new URLSearchParams(location.search).get("room");
 if (roomParam) joinRoom(roomParam);
 </script>
