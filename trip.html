@@ -138,6 +138,11 @@
   #gacha-overlay{position:fixed;inset:0;z-index:60;background:rgba(8,8,18,0);display:none;align-items:center;justify-content:center;transition:background .35s;overflow:hidden}
   #gacha-overlay.on{display:flex;background:rgba(8,8,18,.93)}
   #gacha-overlay.revival{background:rgba(2,2,10,.985)}
+  /* 復活後の結果発表は金色背景（虹色文字が沈まないよう影で輪郭を付ける） */
+  #gacha-overlay.revival-final{background:radial-gradient(circle at 50% 38%,#fff6c2 0,#ffe066 32%,#f5b921 62%,#c98a0a 100%)}
+  #gacha-overlay.revival-final .rarity-rainbow{filter:drop-shadow(0 2px 2px rgba(101,58,0,.65)) drop-shadow(0 0 10px rgba(101,58,0,.35))}
+  #gacha-overlay.revival-final #gacha-hint{color:rgba(92,58,0,.8);font-weight:700}
+  #gacha-overlay.revival-final #gacha-mute{background:rgba(101,58,0,.28);color:#fff8dc;border-color:rgba(101,58,0,.45)}
   #gacha-name.revival-q{animation:revival-pulse .7s ease-in-out infinite}
   @keyframes revival-pulse{0%,100%{opacity:.25}50%{opacity:1}}
   /* 復活演出: 金色の虎 */
@@ -397,7 +402,7 @@
     iPhone: 共有ボタン →「ホーム画面に追加」／ Android: メニュー →「アプリをインストール」
   </p>
   <footer>
-    たびポン｜部屋のデータは30日で期限切れになります。名前はニックネーム推奨（v2026.12.31-1）<br>
+    たびポン｜部屋のデータは30日で期限切れになります。名前はニックネーム推奨（v2026.12.31-2）<br>
   </footer>
   <script>
     if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
@@ -1310,6 +1315,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
   const titleEl = $("gacha-title"), streakEl = $("gacha-streak"), hintEl = $("gacha-hint");
   const flashEl = $("gacha-flash"), canvas = $("gacha-canvas"), tigerWrap = $("gacha-tiger-wrap");
   const reduced = reducedMotion;
+  overlay.classList.remove("revival", "revival-final");
   overlay.classList.add("on");
   rarityEl.textContent = ""; starsEl.textContent = ""; titleEl.textContent = ""; streakEl.textContent = "";
   nameEl.className = ""; rarityEl.className = ""; starsEl.className = ""; titleEl.className = ""; streakEl.className = "";
@@ -1380,6 +1386,8 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     revealed = true; phase = "reveal"; revealAt = performance.now();
     const rainbowResult = rarity.key === "LEGEND";
     overlay.classList.remove("revival");
+    // 復活後の最終結果だけ金色背景にする（通常の結果発表は暗い背景のまま）
+    overlay.classList.toggle("revival-final", isFinal && revivalDone);
     tigerWrap.className = "";
     stage.classList.remove("shake");
     if (!reduced) {
@@ -1511,7 +1519,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     closed = true;
     cancelAnimationFrame(raf);
     revivalTimers.forEach(clearTimeout);
-    overlay.classList.remove("on", "revival");
+    overlay.classList.remove("on", "revival", "revival-final");
     tigerWrap.className = "";
     stage.classList.remove("shake");
     goBtn.disabled = false;
