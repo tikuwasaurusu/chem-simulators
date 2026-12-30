@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>たびポン｜旅行の割り勘・ルーレット・投票</title>
-<meta name="description" content="たびポン。旅行や飲み会の割り勘・精算を自動計算。誰が誰にいくら払えばいいか一目で分かる。ルーレット・匿名投票・チーム分け・順番決め・サイコロも入り。登録不要、入力は端末内だけ。">
+<meta name="description" content="たびポン。旅行や飲み会の割り勘・精算を自動計算。部屋を作ってリンクを送れば、全員のスマホから支出を追加できてリアルタイムに同期。ルーレット・匿名投票・チーム分け・順番決め・サイコロも入り。登録不要。">
 <meta property="og:title" content="たびポン｜旅行の割り勘・ルーレット・投票">
-<meta property="og:description" content="たびポン。旅行の支出を入れると精算が自動で出る。ルーレット・匿名投票・チーム分け・順番決めも。">
+<meta property="og:description" content="たびポン。部屋のリンクを送れば全員で支出を追加できて、精算が自動で出る。ルーレット・匿名投票・チーム分け・順番決めも。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tikuwasaurusu.github.io/chem-simulators/trip.html">
 <style>
-  :root{--bg:#fff8ec;--card:#ffffff;--text:#3d2c1e;--muted:#8a7460;--accent:#f59e0b;--accent2:#0ea5a4;--pink:#f472b6;--border:#f0dfc8;--soft:#fff1d6}
+  :root{--bg:#fff8ec;--card:#ffffff;--text:#3d2c1e;--muted:#8a7460;--accent:#f59e0b;--accent2:#0ea5a4;--pink:#f472b6;--border:#f0dfc8;--soft:#fff1d6;--danger:#dc2626}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);line-height:1.55;padding-bottom:84px}
   main{max-width:640px;margin:0 auto;padding:14px 14px 8px}
@@ -68,7 +68,7 @@
   section.panel.on{display:block}
   footer{color:var(--muted);font-size:.82rem;text-align:center;padding:18px 8px 6px}
   footer a{color:var(--muted)}
-  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#3d2c1e;color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;white-space:nowrap}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#3d2c1e;color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;white-space:nowrap;max-width:92vw;text-overflow:ellipsis;overflow:hidden}
   .toast.show{opacity:1}
   .undo-bar{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#3d2c1e;color:#fff;padding:8px 8px 8px 18px;border-radius:999px;font-weight:700;display:none;align-items:center;gap:10px;z-index:21;box-shadow:0 4px 16px rgba(0,0,0,.25);white-space:nowrap}
   .undo-bar.show{display:flex}
@@ -81,18 +81,74 @@
   .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
   .confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  /* 部屋 */
+  .room-card{border-color:#f5c66b;background:linear-gradient(180deg,#fffdf4,#fff6e0)}
+  .room-code{font-size:2rem;font-weight:900;letter-spacing:.35em;text-align:center;margin:4px 0 2px}
+  .status{font-size:.88rem;font-weight:700;text-align:center;margin:6px 0}
+  .status .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#bbb;margin-right:6px;vertical-align:baseline}
+  .status.ok{color:#0b7c7b}.status.ok .dot{background:var(--accent2)}
+  .status.warn{color:#b45309}.status.warn .dot{background:var(--accent)}
+  .status.err{color:var(--danger)}.status.err .dot{background:var(--danger)}
+  .banner{background:#fef2f2;border:1.5px solid #fecaca;color:#991b1b;border-radius:14px;padding:12px 14px;font-weight:700;margin-bottom:14px}
+  .banner[hidden]{display:none}
+  input.code-input{text-transform:uppercase;letter-spacing:.3em;font-weight:800;text-align:center}
+  .recent-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--border)}
+  .recent-item:last-child{border-bottom:none}
+  .recent-item .code{font-weight:900;letter-spacing:.2em;flex:1}
+  .recent-item button{min-height:40px}
+  details.howto{margin-top:12px}
+  details.howto summary{font-weight:700;cursor:pointer;color:#b45309;min-height:32px}
+  details.howto ol{margin:8px 0;padding-left:1.5em}
+  details.howto p{margin:6px 0}
 </style>
 </head>
 <body>
 <main>
-  <header><img src="data:image/png;base64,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" alt="" width="44" alt="ムダヅ貝"><h1>たびポン</h1></header>
-  <p class="sub">支出を入れると精算が自動で出ます。奢り決めのルーレットやチーム分けも。登録不要、入力はこの端末の中だけ。</p>
+  <header><img src="data:image/png;base64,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" alt="ムダヅ貝" width="44" height="44"><h1>たびポン</h1></header>
+  <p class="sub">支出を入れると精算が自動で出ます。部屋を作ってリンクを送れば、全員のスマホから追加できてリアルタイムに同期します。登録不要。</p>
+
+  <div class="banner" id="conn-banner" hidden></div>
+
+  <div class="card room-card" id="room-card">
+    <div id="room-out">
+      <h2>みんなで使う（部屋）</h2>
+      <p class="hint" style="margin-top:0">部屋を作って招待リンクを送ると、メンバー全員が自分のスマホから支出を追加・削除できます。幹事1人が入力しなくて大丈夫です。</p>
+      <button id="room-create" class="full" style="margin-top:12px">部屋を作る</button>
+      <label class="f" for="room-code-input">部屋コードで参加（6文字）</label>
+      <div class="row">
+        <input type="text" id="room-code-input" class="code-input" placeholder="ABC123" maxlength="6" autocomplete="off" autocapitalize="characters">
+        <button id="room-join" class="teal">参加</button>
+      </div>
+      <div id="recent-rooms"></div>
+      <p class="hint">部屋に入らない場合は、この端末だけのモードでそのまま使えます（データは端末内のみ）。</p>
+      <details class="howto">
+        <summary>使い方</summary>
+        <ol>
+          <li>代表が「部屋を作る」を押して、招待リンクをLINEなどで送る</li>
+          <li>受け取った人はリンクを開くだけで同じ部屋に入れる</li>
+          <li>メンバーを登録して、払った人が支出を追加していく</li>
+          <li>最後に「精算」を見て、表示どおりに払えば終わり</li>
+        </ol>
+        <p>名前はニックネームで大丈夫です。リンク（部屋コード）を知っている人は誰でも見て編集できるので、知らない人には送らないでください。部屋は作成から30日で期限切れになり、見るだけになります。</p>
+      </details>
+    </div>
+    <div id="room-in" hidden>
+      <h2 style="text-align:center;margin-bottom:0">部屋コード</h2>
+      <div class="room-code" id="room-code-label"></div>
+      <div class="status" id="conn-status"><span class="dot"></span><span id="conn-status-text">接続中…</span></div>
+      <p class="hint" id="room-expiry" style="text-align:center;margin-top:0"></p>
+      <button id="room-share" class="full" style="margin-top:10px">招待リンクを共有する</button>
+      <button id="room-copy" class="teal full" style="margin-top:8px">招待リンクをコピー</button>
+      <button id="room-leave" class="ghost full" style="margin-top:8px">部屋を出る</button>
+      <p class="hint">この部屋のメンバー・支出・選択肢は全員のスマホにリアルタイムで同期されます。リンクを知っている人は誰でも編集できます。</p>
+    </div>
+  </div>
 
   <div class="card">
     <h2>メンバー</h2>
     <div class="row wrap" id="member-chips"></div>
     <div class="row" style="margin-top:10px">
-      <input type="text" id="member-name" placeholder="名前（例: たろう）" maxlength="12" autocomplete="off">
+      <input type="text" id="member-name" placeholder="名前（ニックネームでOK）" maxlength="20" autocomplete="off">
       <button id="member-add">追加</button>
     </div>
     <p class="hint" id="member-hint">まず旅行のメンバーを入れてください。全機能で共通です。</p>
@@ -102,9 +158,9 @@
     <div class="card">
       <h2>支出を追加</h2>
       <label class="f" for="exp-what">内容</label>
-      <input type="text" id="exp-what" class="full" placeholder="例: 夕ごはん、ホテル、ガソリン" maxlength="30" autocomplete="off">
+      <input type="text" id="exp-what" class="full" placeholder="例: 夕ごはん、ホテル、ガソリン" maxlength="50" autocomplete="off">
       <label class="f" for="exp-amt">金額（円）</label>
-      <input type="number" id="exp-amt" class="full" placeholder="例: 12000" inputmode="numeric" min="1">
+      <input type="number" id="exp-amt" class="full" placeholder="例: 12000" inputmode="numeric" min="1" max="10000000">
       <label class="f" for="exp-payer">払った人</label>
       <select id="exp-payer" class="full"></select>
       <label class="f">割り勘する人</label>
@@ -136,7 +192,7 @@
     </div>
     <div class="card">
       <h2>選択肢ルーレット</h2>
-      <p class="hint" style="margin-top:0">お店・観光先など、自由な選択肢から抽選します。</p>
+      <p class="hint" style="margin-top:0">お店・観光先など、自由な選択肢から抽選します。部屋の中では選択肢も全員で共有されます。</p>
       <div class="row wrap" id="choice-chips" style="margin-top:10px"></div>
       <div class="row" style="margin-top:10px">
         <input type="text" id="choice-name" placeholder="選択肢（例: ラーメン屋）" maxlength="30" autocomplete="off">
@@ -203,7 +259,7 @@
   </section>
 
   <footer>
-    たびポン｜入力は端末内のみで保存されます<br>
+    たびポン｜部屋のデータは30日で期限切れになります。名前はニックネーム推奨<br>
     <a href="./tools.html">化学計算ツール集</a>・<a href="./">化学シミュレーター集</a>
   </footer>
 </main>
@@ -219,28 +275,53 @@
 <div class="toast" id="toast"></div>
 <div class="undo-bar" id="undo-bar"><span id="undo-msg"></span><button id="undo-btn">元に戻す</button></div>
 
-<script>
+<script type="module">
 "use strict";
 const $ = id => document.getElementById(id);
 const yen = n => n.toLocaleString("ja-JP") + "円";
-const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
+const LIMITS = {name: 20, what: 50, amount: 10000000, members: 30, expenses: 500, choices: 50};
+const ROOM_DAYS = 30;
 
-/* ---- 状態 ---- */
+/* ---- 状態 ----
+   members: [{id, name}] / expenses: [{id, what, amount, payer, targets:[名前]}] / choices: [{id, name}]
+   部屋の中ではFirestoreが正で、onSnapshotでこの配列が置き換わる。
+   部屋の外ではlocalStorageが正。 */
 let members = [];
 let expenses = [];
-try {
-  members = JSON.parse(localStorage.getItem("trip-members") || "[]");
-  expenses = JSON.parse(localStorage.getItem("trip-expenses") || "[]");
-} catch (e) { members = []; expenses = []; }
-function save() {
+let choices = [];
+let room = null; // {code, expiresAt(ms|null), unsubs:[関数]}
+let fb = null;   // Firebaseモジュール＋db（遅延読み込み）
+
+const memberNames = () => members.map(m => m.name);
+const isExpired = () => !!(room && room.expiresAt && Date.now() > room.expiresAt);
+function canEdit() {
+  if (isExpired()) { toast("この部屋は期限切れです（見るだけできます）"); return false; }
+  return true;
+}
+
+function loadLocal() {
+  try {
+    const ms = JSON.parse(localStorage.getItem("trip-members") || "[]");
+    members = ms.map(m => typeof m === "string" ? {id: uid(), name: m} : m);
+    const es = JSON.parse(localStorage.getItem("trip-expenses") || "[]");
+    expenses = es.map(e => ({id: e.id || uid(), what: e.what, amount: e.amount, payer: e.payer, targets: e.targets || []}));
+    const cs = JSON.parse(localStorage.getItem("tabipon-choices") || "[]");
+    choices = cs.map(c => typeof c === "string" ? {id: uid(), name: c} : c);
+  } catch (e) { members = []; expenses = []; choices = []; }
+}
+function saveLocal() {
+  if (room) return;
   try {
     localStorage.setItem("trip-members", JSON.stringify(members));
     localStorage.setItem("trip-expenses", JSON.stringify(expenses));
+    localStorage.setItem("tabipon-choices", JSON.stringify(choices));
   } catch (e) {}
 }
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 1800);
+  setTimeout(() => t.classList.remove("show"), 2200);
 }
 let undoTimer = null;
 function offerUndo(msg, restore) {
@@ -249,11 +330,11 @@ function offerUndo(msg, restore) {
   bar.classList.add("show");
   clearTimeout(undoTimer);
   undoTimer = setTimeout(() => bar.classList.remove("show"), 6000);
-  $("undo-btn").onclick = () => {
+  $("undo-btn").onclick = async () => {
     clearTimeout(undoTimer);
     bar.classList.remove("show");
-    restore();
-    toast("元に戻しました");
+    try { await restore(); toast("元に戻しました"); }
+    catch (e) { showConnError(e); }
   };
 }
 function copyText(text) {
@@ -279,10 +360,10 @@ function shuffle(a) {
 }
 
 /* ---- 精算計算（純粋関数） ---- */
-function computeBalances(members, expenses) {
+function computeBalances(memberNameList, expenseList) {
   const bal = {};
-  members.forEach(m => bal[m] = 0);
-  expenses.forEach(e => {
+  memberNameList.forEach(m => bal[m] = 0);
+  expenseList.forEach(e => {
     if (!(e.payer in bal)) bal[e.payer] = 0;
     bal[e.payer] += e.amount;
     const base = Math.floor(e.amount / e.targets.length);
@@ -324,7 +405,6 @@ function settleTransfers(bal) {
   dp[0] = 0;
   for (let mask = 1; mask < size; mask++) {
     const first = mask & -mask;
-    // first を含む部分集合だけ列挙
     for (let sub = mask; sub; sub = (sub - 1) & mask) {
       if (!(sub & first) || sum[sub] !== 0) continue;
       const rest = mask ^ sub;
@@ -342,56 +422,291 @@ function settleTransfers(bal) {
   }
   return transfers;
 }
-function splitTeams(members, groupCount) {
-  const shuffled = shuffle(members);
+function splitTeams(memberNameList, groupCount) {
+  const shuffled = shuffle(memberNameList);
   const teams = Array.from({length: groupCount}, () => []);
   shuffled.forEach((m, i) => teams[i % groupCount].push(m));
   return teams;
 }
 
+/* ---- Firebase ---- */
+const firebaseConfig = {
+  apiKey: "AIzaSyAf9csERN29v-fgPd6yJgA_TrrOucuNq8g",
+  authDomain: "tabipon-32d3f.firebaseapp.com",
+  projectId: "tabipon-32d3f",
+  storageBucket: "tabipon-32d3f.firebasestorage.app",
+  messagingSenderId: "215814220219",
+  appId: "1:215814220219:web:60d14410b12dccbc5f3c9e"
+};
+async function ensureFb() {
+  if (fb) return fb;
+  const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const [appMod, fsMod] = await Promise.all([
+    import(base + "firebase-app.js"),
+    import(base + "firebase-firestore.js")
+  ]);
+  const app = appMod.initializeApp(firebaseConfig);
+  fb = Object.assign({}, fsMod, {db: fsMod.getFirestore(app)});
+  return fb;
+}
+const roomRef = code => fb.doc(fb.db, "rooms", code);
+const subRef = name => fb.collection(fb.db, "rooms", room.code, name);
+
+function setStatus(kind, text) {
+  const el = $("conn-status");
+  el.className = "status " + kind;
+  $("conn-status-text").textContent = text;
+}
+function showConnError(e) {
+  console.error(e);
+  const b = $("conn-banner");
+  b.hidden = false;
+  b.textContent = "通信エラーが起きました。表示されている内容は最後に受け取ったもので、データが消えたわけではありません。電波の良い場所で再読み込みしてください。";
+  if (room) setStatus("err", "通信エラー（表示は最後に受け取った内容）");
+}
+function clearConnError() { $("conn-banner").hidden = true; }
+window.addEventListener("offline", () => {
+  if (room) setStatus("warn", "オフラインです（表示は最後に受け取った内容）");
+});
+window.addEventListener("online", () => {
+  if (room) setStatus("ok", "みんなと同期中");
+});
+
+/* ---- 最近入った部屋 ---- */
+function loadRecent() {
+  try { return JSON.parse(localStorage.getItem("tabipon-recent-rooms") || "[]"); }
+  catch (e) { return []; }
+}
+function saveRecent(code) {
+  const list = loadRecent().filter(r => r.code !== code);
+  list.unshift({code, at: Date.now()});
+  try { localStorage.setItem("tabipon-recent-rooms", JSON.stringify(list.slice(0, 8))); } catch (e) {}
+  renderRecent();
+}
+function renderRecent() {
+  const list = loadRecent();
+  $("recent-rooms").innerHTML = list.length
+    ? `<label class="f">最近入った部屋</label>` + list.map(r =>
+        `<div class="recent-item"><span class="code">${esc(r.code)}</span>` +
+        `<button class="teal small" data-recent-join="${esc(r.code)}">入る</button>` +
+        `<button class="ghost small" data-recent-del="${esc(r.code)}" aria-label="履歴から消す">×</button></div>`).join("")
+    : "";
+  document.querySelectorAll("[data-recent-join]").forEach(b =>
+    b.onclick = () => joinRoom(b.dataset.recentJoin));
+  document.querySelectorAll("[data-recent-del]").forEach(b =>
+    b.onclick = () => {
+      const rest = loadRecent().filter(r => r.code !== b.dataset.recentDel);
+      try { localStorage.setItem("tabipon-recent-rooms", JSON.stringify(rest)); } catch (e) {}
+      renderRecent();
+    });
+}
+
+/* ---- 部屋の作成・参加・退出 ---- */
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // 紛らわしい文字（I,L,O,0,1）を除く
+function genCode() {
+  let s = "";
+  const buf = new Uint32Array(6);
+  crypto.getRandomValues(buf);
+  for (let i = 0; i < 6; i++) s += CODE_ALPHABET[buf[i] % CODE_ALPHABET.length];
+  return s;
+}
+function inviteUrl(code) {
+  return location.origin + location.pathname + "?room=" + code;
+}
+function renderRoomCard() {
+  $("room-out").hidden = !!room;
+  $("room-in").hidden = !room;
+  if (room) {
+    $("room-code-label").textContent = room.code;
+    if (isExpired()) {
+      $("room-expiry").textContent = "この部屋は期限切れです。見ることはできますが、追加・削除はできません。新しい部屋を作ってください。";
+    } else if (room.expiresAt) {
+      const d = new Date(room.expiresAt);
+      $("room-expiry").textContent = `期限: ${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} まで（作成から${ROOM_DAYS}日）`;
+    } else {
+      $("room-expiry").textContent = "";
+    }
+  }
+  const lock = isExpired();
+  ["member-add", "exp-add", "choice-add", "exp-clear"].forEach(id => { $(id).disabled = lock; });
+  renderRecent();
+}
+function subscribeRoom() {
+  const onErr = e => showConnError(e);
+  const metaStatus = snap => {
+    clearConnError();
+    if (!navigator.onLine) setStatus("warn", "オフラインです（表示は最後に受け取った内容）");
+    else if (snap.metadata.hasPendingWrites) setStatus("warn", "送信中…");
+    else setStatus("ok", "みんなと同期中");
+  };
+  const q = name => fb.query(subRef(name), fb.orderBy("createdAt"));
+  room.unsubs.push(fb.onSnapshot(q("members"), snap => {
+    members = snap.docs.map(d => ({id: d.id, name: d.data().name}));
+    metaStatus(snap); renderMembers(); renderExpenses();
+  }, onErr));
+  room.unsubs.push(fb.onSnapshot(q("expenses"), snap => {
+    expenses = snap.docs.map(d => {
+      const v = d.data();
+      return {id: d.id, what: v.what, amount: v.amount, payer: v.payer, targets: v.targets || []};
+    });
+    metaStatus(snap); renderExpenses();
+  }, onErr));
+  room.unsubs.push(fb.onSnapshot(q("choices"), snap => {
+    choices = snap.docs.map(d => ({id: d.id, name: d.data().name}));
+    metaStatus(snap); renderChoices();
+  }, onErr));
+}
+async function joinRoom(rawCode) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(code)) { toast("部屋コードは6文字です"); return false; }
+  if (room && room.code === code) return true;
+  try {
+    await ensureFb();
+    const snap = await fb.getDoc(roomRef(code));
+    if (!snap.exists()) { toast("その部屋コードの部屋が見つかりません"); return false; }
+    if (room) room.unsubs.forEach(u => u());
+    const data = snap.data();
+    room = {
+      code,
+      expiresAt: data.expiresAt && data.expiresAt.toMillis ? data.expiresAt.toMillis() : null,
+      unsubs: []
+    };
+    members = []; expenses = []; choices = [];
+    renderMembers(); renderExpenses(); renderChoices();
+    setStatus("warn", "接続中…");
+    subscribeRoom();
+    history.replaceState(null, "", "?room=" + code);
+    saveRecent(code);
+    renderRoomCard();
+    if (isExpired()) toast("この部屋は期限切れです（見るだけできます）");
+    else toast("部屋 " + code + " に入りました");
+    return true;
+  } catch (e) {
+    showConnError(e);
+    return false;
+  }
+}
+async function createRoom() {
+  const btn = $("room-create");
+  btn.disabled = true;
+  try {
+    await ensureFb();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const code = genCode();
+      const ref = roomRef(code);
+      const snap = await fb.getDoc(ref);
+      if (snap.exists()) continue;
+      await fb.setDoc(ref, {
+        createdAt: fb.serverTimestamp(),
+        expiresAt: fb.Timestamp.fromMillis(Date.now() + ROOM_DAYS * 24 * 60 * 60 * 1000)
+      });
+      btn.disabled = false;
+      if (await joinRoom(code)) {
+        toast("部屋を作りました。招待リンクを送ってください");
+      }
+      return;
+    }
+    toast("部屋を作れませんでした。もう一度試してください");
+  } catch (e) {
+    showConnError(e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+function leaveRoom() {
+  if (room) room.unsubs.forEach(u => u());
+  room = null;
+  clearConnError();
+  loadLocal();
+  renderMembers(); renderExpenses(); renderChoices();
+  history.replaceState(null, "", location.pathname);
+  renderRoomCard();
+  toast("部屋を出ました（この端末だけのモード）");
+}
+$("room-create").onclick = createRoom;
+$("room-join").onclick = () => joinRoom($("room-code-input").value);
+$("room-code-input").addEventListener("keydown", e => { if (e.key === "Enter") joinRoom($("room-code-input").value); });
+$("room-leave").onclick = leaveRoom;
+$("room-copy").onclick = () => { if (room) copyText(inviteUrl(room.code)); };
+$("room-share").onclick = async () => {
+  if (!room) return;
+  const url = inviteUrl(room.code);
+  if (navigator.share) {
+    try {
+      await navigator.share({title: "たびポン 部屋への招待", text: "たびポンの部屋（コード: " + room.code + "）に入ってね", url});
+      return;
+    } catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  copyText(url);
+};
+setInterval(() => { if (room) renderRoomCard(); }, 60000);
+
+/* ---- 変更操作（部屋／ローカル共通） ---- */
+async function remoteAdd(collName, data) {
+  await fb.addDoc(subRef(collName), Object.assign({}, data, {createdAt: fb.serverTimestamp()}));
+}
+async function remoteDelete(collName, id) {
+  await fb.deleteDoc(fb.doc(fb.db, "rooms", room.code, collName, id));
+}
+async function guardRemote(fn) {
+  try { await fn(); }
+  catch (e) { showConnError(e); }
+}
+
 /* ---- メンバー ---- */
 function renderMembers() {
   $("member-chips").innerHTML = members.length
-    ? members.map(m => `<span class="chip">${esc(m)}<button data-del="${esc(m)}" aria-label="${esc(m)}を削除">×</button></span>`).join("")
+    ? members.map(m => `<span class="chip">${esc(m.name)}<button data-del="${esc(m.id)}" aria-label="${esc(m.name)}を削除">×</button></span>`).join("")
     : "";
   $("member-hint").textContent = members.length
-    ? members.length + "人。全機能で共通です。"
+    ? members.length + "人。全機能で共通です。" + (room ? "（部屋の全員に同期中）" : "")
     : "まず旅行のメンバーを入れてください。全機能で共通です。";
-  $("exp-payer").innerHTML = members.map(m => `<option>${esc(m)}</option>`).join("");
-  const prevChecked = id => {
+  const prevPayer = $("exp-payer").value;
+  $("exp-payer").innerHTML = members.map(m => `<option>${esc(m.name)}</option>`).join("");
+  if (memberNames().includes(prevPayer)) $("exp-payer").value = prevPayer;
+  const prevState = id => {
     const boxes = [...$(id).querySelectorAll("input")];
-    return boxes.length ? new Set(boxes.filter(c => c.checked).map(c => c.value)) : null;
+    return boxes.length
+      ? {checked: new Set(boxes.filter(c => c.checked).map(c => c.value)),
+         known: new Set(boxes.map(c => c.value))}
+      : null;
   };
   const mkTargets = prev => members.map(m =>
-    `<label><input type="checkbox" value="${esc(m)}"${!prev || prev.has(m) || !prev.known.has(m) ? " checked" : ""}>${esc(m)}</label>`).join("");
-  const prevExp = prevChecked("exp-targets"), prevRou = prevChecked("roulette-targets");
-  if (prevExp) prevExp.known = new Set([...$("exp-targets").querySelectorAll("input")].map(c => c.value));
-  if (prevRou) prevRou.known = new Set([...$("roulette-targets").querySelectorAll("input")].map(c => c.value));
-  $("exp-targets").innerHTML = mkTargets(prevExp);
-  $("roulette-targets").innerHTML = mkTargets(prevRou);
-  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
-    const name = b.dataset.del;
-    if (expenses.some(e => e.payer === name || e.targets.includes(name))) {
-      toast(name + "は支出に入っているので消せません");
-      return;
-    }
-    const idx = members.indexOf(name);
-    members = members.filter(m => m !== name);
-    save(); renderMembers(); renderExpenses();
-    offerUndo(name + "を削除しました", () => {
-      members.splice(Math.min(idx, members.length), 0, name);
-      save(); renderMembers(); renderExpenses();
-    });
-  });
+    `<label><input type="checkbox" value="${esc(m.name)}"${!prev || prev.checked.has(m.name) || !prev.known.has(m.name) ? " checked" : ""}>${esc(m.name)}</label>`).join("");
+  $("exp-targets").innerHTML = mkTargets(prevState("exp-targets"));
+  $("roulette-targets").innerHTML = mkTargets(prevState("roulette-targets"));
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteMember(b.dataset.del));
   clampTeamCount();
 }
-function addMember() {
-  const name = $("member-name").value.trim();
+async function addMember() {
+  const name = $("member-name").value.trim().slice(0, LIMITS.name);
   if (!name) return;
-  if (members.includes(name)) { toast("同じ名前がいます"); return; }
-  members.push(name);
+  if (!canEdit()) return;
+  if (memberNames().includes(name)) { toast("同じ名前がいます"); return; }
+  if (members.length >= LIMITS.members) { toast("メンバーは" + LIMITS.members + "人までです"); return; }
   $("member-name").value = "";
-  save(); renderMembers();
+  if (room) await guardRemote(() => remoteAdd("members", {name}));
+  else { members.push({id: uid(), name}); saveLocal(); renderMembers(); renderExpenses(); }
+}
+async function deleteMember(id) {
+  const m = members.find(x => x.id === id);
+  if (!m || !canEdit()) return;
+  if (expenses.some(e => e.payer === m.name || e.targets.includes(m.name))) {
+    toast(m.name + "は支出に入っているので消せません");
+    return;
+  }
+  if (room) {
+    await guardRemote(() => remoteDelete("members", id));
+    offerUndo(m.name + "を削除しました", () => remoteAdd("members", {name: m.name}));
+  } else {
+    const idx = members.indexOf(m);
+    members = members.filter(x => x.id !== id);
+    saveLocal(); renderMembers(); renderExpenses();
+    offerUndo(m.name + "を削除しました", () => {
+      members.splice(Math.min(idx, members.length), 0, m);
+      saveLocal(); renderMembers(); renderExpenses();
+    });
+  }
 }
 $("member-add").onclick = addMember;
 $("member-name").addEventListener("keydown", e => { if (e.key === "Enter") addMember(); });
@@ -402,45 +717,63 @@ function renderExpenses() {
   $("exp-list-card").hidden = !has;
   $("settle-card").hidden = !has;
   if (!has) return;
-  $("exp-list").innerHTML = expenses.map((e, i) =>
+  $("exp-list").innerHTML = expenses.map(e =>
     `<div class="exp"><div class="what"><b>${esc(e.what)}</b>` +
     `<span>${esc(e.payer)}が払った／${e.targets.map(esc).join("・")}で割り勘</span></div>` +
     `<div class="amt">${yen(e.amount)}</div>` +
-    `<button data-exp-del="${i}" aria-label="削除">×</button></div>`).join("");
-  document.querySelectorAll("[data-exp-del]").forEach(b => b.onclick = () => {
-    const idx = Number(b.dataset.expDel);
-    const removed = expenses.splice(idx, 1)[0];
-    save(); renderExpenses();
-    offerUndo("支出を削除しました", () => {
-      expenses.splice(Math.min(idx, expenses.length), 0, removed);
-      save(); renderExpenses();
-    });
-  });
+    `<button data-exp-del="${esc(e.id)}" aria-label="削除">×</button></div>`).join("");
+  document.querySelectorAll("[data-exp-del]").forEach(b =>
+    b.onclick = () => deleteExpense(b.dataset.expDel));
   const total = expenses.reduce((s, e) => s + e.amount, 0);
   $("exp-total").innerHTML = `合計 ${yen(total)}` +
     (members.length ? `<small>全員で割ると1人あたり約${yen(Math.round(total / members.length))}</small>` : "");
-  const transfers = settleTransfers(computeBalances(members, expenses));
+  const transfers = settleTransfers(computeBalances(memberNames(), expenses));
   $("settle-list").innerHTML = transfers.length
     ? transfers.map(t =>
         `<div class="settle">${esc(t.from)} <span class="arrow">→</span> ${esc(t.to)}　${yen(t.amount)}</div>`).join("")
     : `<div class="settle">精算なし（ちょうど割り切れています）</div>`;
 }
-$("exp-add").onclick = () => {
-  const what = $("exp-what").value.trim() || "支出";
+async function addExpense() {
+  const what = ($("exp-what").value.trim() || "支出").slice(0, LIMITS.what);
   const amount = Math.round(Number($("exp-amt").value));
   const payer = $("exp-payer").value;
   const targets = [...$("exp-targets").querySelectorAll("input:checked")].map(c => c.value);
+  if (!canEdit()) return;
   if (!members.length) { toast("まずメンバーを入れてください"); return; }
   if (!amount || amount <= 0) { toast("金額を入れてください"); return; }
+  if (amount > LIMITS.amount) { toast("金額は" + yen(LIMITS.amount) + "までです"); return; }
   if (!targets.length) { toast("割り勘する人を選んでください"); return; }
-  expenses.push({what, amount, payer, targets});
+  if (expenses.length >= LIMITS.expenses) { toast("支出は" + LIMITS.expenses + "件までです"); return; }
   $("exp-what").value = ""; $("exp-amt").value = "";
-  save(); renderExpenses();
+  if (room) {
+    await guardRemote(() => remoteAdd("expenses", {what, amount, payer, targets}));
+  } else {
+    expenses.push({id: uid(), what, amount, payer, targets});
+    saveLocal(); renderExpenses();
+  }
   toast("追加しました");
-};
+}
+async function deleteExpense(id) {
+  const e = expenses.find(x => x.id === id);
+  if (!e || !canEdit()) return;
+  const data = {what: e.what, amount: e.amount, payer: e.payer, targets: e.targets.slice()};
+  if (room) {
+    await guardRemote(() => remoteDelete("expenses", id));
+    offerUndo("支出を削除しました", () => remoteAdd("expenses", data));
+  } else {
+    const idx = expenses.indexOf(e);
+    expenses = expenses.filter(x => x.id !== id);
+    saveLocal(); renderExpenses();
+    offerUndo("支出を削除しました", () => {
+      expenses.splice(Math.min(idx, expenses.length), 0, e);
+      saveLocal(); renderExpenses();
+    });
+  }
+}
+$("exp-add").onclick = addExpense;
 function settleText() {
   const total = expenses.reduce((s, e) => s + e.amount, 0);
-  const transfers = settleTransfers(computeBalances(members, expenses));
+  const transfers = settleTransfers(computeBalances(memberNames(), expenses));
   const lines = ["【たびポン 旅行の精算】", "合計 " + yen(total), ""];
   expenses.forEach(e => lines.push(`・${e.what} ${yen(e.amount)}（${e.payer}）`));
   lines.push("", "精算:");
@@ -457,12 +790,28 @@ $("settle-share").onclick = async () => {
   }
   copyText(text);
 };
-$("exp-clear").onclick = () => {
-  const backup = expenses;
-  expenses = []; save(); renderExpenses();
-  offerUndo("支出を全部消しました", () => {
-    expenses = backup; save(); renderExpenses();
-  });
+$("exp-clear").onclick = async () => {
+  if (!canEdit() || !expenses.length) return;
+  const backup = expenses.map(e => ({what: e.what, amount: e.amount, payer: e.payer, targets: e.targets.slice()}));
+  if (room) {
+    await guardRemote(async () => {
+      for (let i = 0; i < expenses.length; i += 400) {
+        const batch = fb.writeBatch(fb.db);
+        expenses.slice(i, i + 400).forEach(e =>
+          batch.delete(fb.doc(fb.db, "rooms", room.code, "expenses", e.id)));
+        await batch.commit();
+      }
+    });
+    offerUndo("支出を全部消しました", async () => {
+      for (const d of backup) await remoteAdd("expenses", d);
+    });
+  } else {
+    const old = expenses;
+    expenses = []; saveLocal(); renderExpenses();
+    offerUndo("支出を全部消しました", () => {
+      expenses = old; saveLocal(); renderExpenses();
+    });
+  }
 };
 
 /* ---- ルーレット ---- */
@@ -514,40 +863,46 @@ $("roulette-go").onclick = () => {
   spinRoulette(pool, $("roulette-result"), $("roulette-go"), $("roulette-skip"));
 };
 
-/* ---- 選択肢ルーレット ---- */
-let choices = [];
-try { choices = JSON.parse(localStorage.getItem("tabipon-choices") || "[]"); } catch (e) { choices = []; }
-function saveChoices() { try { localStorage.setItem("tabipon-choices", JSON.stringify(choices)); } catch (e) {} }
+/* ---- 選択肢ルーレット（部屋では共有） ---- */
 function renderChoices() {
   $("choice-chips").innerHTML = choices.map(c =>
-    `<span class="chip">${esc(c)}<button data-choice-del="${esc(c)}" aria-label="${esc(c)}を削除">×</button></span>`).join("");
-  document.querySelectorAll("[data-choice-del]").forEach(b => b.onclick = () => {
-    const idx = choices.indexOf(b.dataset.choiceDel);
-    const removed = choices.splice(idx, 1)[0];
-    saveChoices(); renderChoices();
-    offerUndo("選択肢を削除しました", () => {
-      choices.splice(Math.min(idx, choices.length), 0, removed);
-      saveChoices(); renderChoices();
-    });
-  });
+    `<span class="chip">${esc(c.name)}<button data-choice-del="${esc(c.id)}" aria-label="${esc(c.name)}を削除">×</button></span>`).join("");
+  document.querySelectorAll("[data-choice-del]").forEach(b =>
+    b.onclick = () => deleteChoice(b.dataset.choiceDel));
 }
-function addChoice() {
-  const name = $("choice-name").value.trim();
-  if (!name) return;
-  if (choices.includes(name)) { toast("同じ選択肢があります"); return; }
-  choices.push(name);
+async function addChoice() {
+  const name = $("choice-name").value.trim().slice(0, 30);
+  if (!name || !canEdit()) return;
+  if (choices.some(c => c.name === name)) { toast("同じ選択肢があります"); return; }
+  if (choices.length >= LIMITS.choices) { toast("選択肢は" + LIMITS.choices + "個までです"); return; }
   $("choice-name").value = "";
-  saveChoices(); renderChoices();
+  if (room) await guardRemote(() => remoteAdd("choices", {name}));
+  else { choices.push({id: uid(), name}); saveLocal(); renderChoices(); }
+}
+async function deleteChoice(id) {
+  const c = choices.find(x => x.id === id);
+  if (!c || !canEdit()) return;
+  if (room) {
+    await guardRemote(() => remoteDelete("choices", id));
+    offerUndo("選択肢を削除しました", () => remoteAdd("choices", {name: c.name}));
+  } else {
+    const idx = choices.indexOf(c);
+    choices = choices.filter(x => x.id !== id);
+    saveLocal(); renderChoices();
+    offerUndo("選択肢を削除しました", () => {
+      choices.splice(Math.min(idx, choices.length), 0, c);
+      saveLocal(); renderChoices();
+    });
+  }
 }
 $("choice-add").onclick = addChoice;
 $("choice-name").addEventListener("keydown", e => { if (e.key === "Enter") addChoice(); });
 $("choice-go").onclick = () => {
   if (choices.length < 2) { toast("選択肢を2つ以上入れてください"); return; }
-  spinRoulette(choices, $("choice-result"), $("choice-go"), $("choice-skip"));
+  spinRoulette(choices.map(c => c.name), $("choice-result"), $("choice-go"), $("choice-skip"));
 };
-renderChoices();
 
-/* ---- 匿名投票 ---- */
+/* ---- 匿名投票（この端末で完結） ---- */
 let voteOptions = [], votePeople = 3, voteState = null;
 try { voteOptions = JSON.parse(localStorage.getItem("tabipon-vote-options") || "[]"); } catch (e) { voteOptions = []; }
 function saveVoteOptions() { try { localStorage.setItem("tabipon-vote-options", JSON.stringify(voteOptions)); } catch (e) {} }
@@ -560,7 +915,7 @@ function renderVoteOptions() {
   });
 }
 function addVoteOption() {
-  const name = $("vote-name").value.trim();
+  const name = $("vote-name").value.trim().slice(0, 30);
   if (!name) return;
   if (voteOptions.includes(name)) { toast("同じ選択肢があります"); return; }
   voteOptions.push(name);
@@ -616,7 +971,7 @@ $("team-plus").onclick = () => { teamCount++; clampTeamCount(); };
 $("team-go").onclick = () => {
   if (members.length < 2) { toast("メンバーを2人以上入れてください"); return; }
   clampTeamCount();
-  lastTeams = splitTeams(members, teamCount);
+  lastTeams = splitTeams(memberNames(), teamCount);
   $("team-result").innerHTML = lastTeams.map((t, i) =>
     `<div class="team"><b>${i + 1}組</b>（${t.length}人）: ${t.map(esc).join("、")}</div>`).join("");
   $("team-copy").hidden = false;
@@ -630,7 +985,7 @@ $("team-copy").onclick = () => {
 let lastOrder = null;
 $("order-go").onclick = () => {
   if (!members.length) { toast("メンバーを入れてください"); return; }
-  lastOrder = shuffle(members);
+  lastOrder = shuffle(memberNames());
   $("order-result").innerHTML = lastOrder.map(m => `<li>${esc(m)}</li>`).join("");
   $("order-copy").hidden = false;
 };
@@ -666,8 +1021,14 @@ $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
   window.scrollTo({top: 0});
 });
 
+/* ---- 初期化 ---- */
+loadLocal();
 renderMembers();
 renderExpenses();
+renderChoices();
+renderRoomCard();
+const roomParam = new URLSearchParams(location.search).get("room");
+if (roomParam) joinRoom(roomParam);
 </script>
 </body>
 </html>
