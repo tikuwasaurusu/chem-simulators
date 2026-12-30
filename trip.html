@@ -1287,11 +1287,11 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
       resultEl.style.background = `color-mix(in srgb, ${c} 10%, #fff)`;
     }
   };
-  let finalRevealed = false, revivalDone = false, revealAt = 0;
+  let finalRevealed = false, revivalDone = false, revivalLocked = false, revealAt = 0;
   const revivalTimers = [];
   const later = (fn, ms) => revivalTimers.push(setTimeout(fn, ms));
   const reveal = (isFinal) => {
-    if (isFinal) { if (finalRevealed) return; finalRevealed = true; }
+    if (isFinal) { if (finalRevealed) return; finalRevealed = true; revivalLocked = false; }
     else if (revealed) return;
     revealed = true; phase = "reveal"; revealAt = performance.now();
     overlay.classList.remove("revival");
@@ -1340,6 +1340,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
   const startRevival = () => {
     if (closed || finalRevealed || revivalDone) return;
     revivalDone = true;
+    revivalLocked = true; // 暗転〜再抽選の間は連打してもスキップしない
     winner = revivalWinner;
     rarity = RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + 1)]; // 1段階昇格
     promoStage = RARITIES.indexOf(rarity);
@@ -1348,7 +1349,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     stage.classList.remove("shake");
     rarityEl.textContent = ""; starsEl.textContent = ""; titleEl.textContent = ""; streakEl.textContent = "";
     nameEl.className = "revival-q"; nameEl.style.color = "#fff"; nameEl.textContent = "……？";
-    hintEl.textContent = "タップでスキップ";
+    hintEl.textContent = "";
     particles.length = 0;
     tone(330, 82, 0.8, "sawtooth", 0.14); // 専用の煽り音
     tone(165, 41, 0.8, "triangle", 0.18, 0.1);
@@ -1393,8 +1394,12 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     overlay.onclick = null;
     skipBtn.onclick = null;
   };
-  overlay.onclick = () => { if (finalRevealed) close(); else skipToFinal(); };
-  skipBtn.onclick = () => { if (finalRevealed) close(); else skipToFinal(); };
+  const onTap = () => {
+    if (finalRevealed) close();
+    else if (!revivalLocked) skipToFinal(); // 復活演出の暗転〜再抽選中はタップを無視する
+  };
+  overlay.onclick = onTap;
+  skipBtn.onclick = onTap;
 
   if (reduced) {
     nameEl.textContent = "抽選中…";
