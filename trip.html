@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./tabipon-icon-192.png">
 <meta name="theme-color" content="#2e7d5b">
@@ -395,7 +398,7 @@
     iPhone: 共有ボタン →「ホーム画面に追加」／ Android: メニュー →「アプリをインストール」
   </p>
   <footer>
-    たびポン｜部屋のデータは30日で期限切れになります。名前はニックネーム推奨<br>
+    たびポン｜部屋のデータは30日で期限切れになります。名前はニックネーム推奨（v2026.12.30-2）<br>
   </footer>
   <script>
     if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
@@ -1367,11 +1370,17 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
       resultEl.style.background = `color-mix(in srgb, ${c} 10%, #fff)`;
     }
   };
-  let finalRevealed = false, revivalDone = false, revivalLocked = false, revealAt = 0;
+  let finalRevealed = false, revivalDone = false, revealAt = 0;
+  // 復活が確定している回は、演出開始の瞬間から最終開示+1秒まで
+  // 全てのタップを無効化する。初回開示前も含む（連打で初回結果まで
+  // 飛ばしたり、最終結果を即閉じたりできないようにするため）。
+  let revivalLocked = revival;
+  const tapGuarded = () =>
+    revivalLocked && (!finalRevealed || performance.now() - revealAt < 1000);
   const revivalTimers = [];
   const later = (fn, ms) => revivalTimers.push(setTimeout(fn, ms));
   const reveal = (isFinal) => {
-    if (isFinal) { if (finalRevealed) return; finalRevealed = true; revivalLocked = false; }
+    if (isFinal) { if (finalRevealed) return; finalRevealed = true; /* ロックは開示+1秒まで維持 */ }
     else if (revealed) return;
     revealed = true; phase = "reveal"; revealAt = performance.now();
     const rainbowResult = rarity.key === "LEGEND";
@@ -1486,17 +1495,24 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     later(() => { if (!closed) reveal(true); }, shuffleAt + 1280);
   };
   const skipToFinal = () => {
-    if (revival && !revivalDone) {
-      // 復活が確定している回は、スキップしても初回開示までしか進めない。
-      // 復活演出は連打中でも最後まで見せる
-      if (!revealed) reveal(false);
-      return;
-    }
+    // 復活が確定している回は一切スキップできない（単一ガード）
+    if (tapGuarded()) return;
     revivalTimers.forEach(clearTimeout); revivalTimers.length = 0;
     reveal(true);
   };
+  // click / pointerdown / touchstart の全経路をキャプチャ段階で塞ぐ。
+  // 音ON/OFFボタンだけは演出中でも操作できるように通す。
+  const blockTap = (e) => {
+    if (e.target.closest && e.target.closest("#gacha-mute")) return;
+    if (!tapGuarded()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+  };
   const close = () => {
     if (closed) return;
+    if (tapGuarded()) return; // 最終開示+1秒までは閉じない
+    if (finalRevealed && performance.now() - revealAt < 1000) return;
     closed = true;
     cancelAnimationFrame(raf);
     revivalTimers.forEach(clearTimeout);
@@ -1507,15 +1523,18 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     skipBtn.hidden = true;
     overlay.onclick = null;
     skipBtn.onclick = null;
+    overlay.removeEventListener("pointerdown", blockTap, true);
+    overlay.removeEventListener("touchstart", blockTap, true);
+    overlay.removeEventListener("click", blockTap, true);
   };
   const onTap = () => {
-    if (finalRevealed) {
-      // 連打の余りで最終結果が一瞬で閉じないよう、開示直後は閉じない
-      if (performance.now() - revealAt < 700) return;
-      close();
-    }
-    else if (!revivalLocked) skipToFinal(); // 復活演出の初回開示〜再抽選中はタップを無視する
+    if (tapGuarded()) return;
+    if (finalRevealed) close();
+    else skipToFinal();
   };
+  overlay.addEventListener("pointerdown", blockTap, true);
+  overlay.addEventListener("touchstart", blockTap, {capture: true, passive: false});
+  overlay.addEventListener("click", blockTap, true);
   overlay.onclick = onTap;
   skipBtn.onclick = onTap;
 
