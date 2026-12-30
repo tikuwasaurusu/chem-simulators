@@ -129,8 +129,18 @@
   .confetti i{position:absolute;top:-16px;width:8px;height:12px;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
   /* 部屋 */
-  .room-code{font-size:30px;font-weight:700;letter-spacing:.3em;text-align:center;margin:2px 0 4px;font-variant-numeric:tabular-nums;color:var(--accent2)}
-  .status{font-size:13px;text-align:center;margin:6px 0;color:var(--muted)}
+  .room-code{font-size:19px;font-weight:700;letter-spacing:.22em;font-variant-numeric:tabular-nums;color:var(--accent2)}
+  .room-in-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .room-in-row .room-label{font-size:12px;font-weight:600;color:var(--muted)}
+  .room-in-row .spacer{flex:1}
+  .room-in-row button{padding:6px 12px;min-height:36px;font-size:13px;border-radius:8px}
+  #room-card.compact{padding:12px 16px}
+  #room-card[hidden],.room-show-wrap[hidden]{display:none}
+  .room-choice{display:flex;gap:8px;margin-top:12px}
+  .room-choice button{flex:1;padding-left:10px;padding-right:10px}
+  .room-show-wrap{margin:8px 2px 0;text-align:right}
+  button.room-show-link{background:none;border:none;color:var(--accent2);font-size:13px;font-weight:600;min-height:36px;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+  .status{font-size:12px;color:var(--muted);white-space:nowrap}
   .status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c9bcab;margin-right:6px}
   .status.ok{color:var(--accent)}.status.ok .dot{background:var(--accent)}
   .status.warn{color:#8a6d1a}.status.warn .dot{background:#c9a227}
@@ -166,7 +176,10 @@
     <div id="room-out">
       <h2>みんなで使う（部屋）</h2>
       <p class="hint" style="margin-top:0">部屋を作って招待リンクを送ると、メンバー全員が自分のスマホから支出を追加・削除できます。幹事1人が入力しなくて大丈夫です。</p>
-      <button id="room-create" class="full" style="margin-top:12px">部屋を作る</button>
+      <div class="room-choice">
+        <button id="room-create">部屋を作る</button>
+        <button id="room-solo" class="ghost" type="button">部屋を作らないで使う</button>
+      </div>
       <label class="f" for="room-code-input">部屋コードで参加（6文字）</label>
       <div class="row">
         <input type="text" id="room-code-input" class="code-input" placeholder="ABC123" maxlength="6" autocomplete="off" autocapitalize="characters">
@@ -187,16 +200,39 @@
       </details>
     </div>
     <div id="room-in" hidden>
-      <h2 style="text-align:center;margin-bottom:0">部屋コード</h2>
-      <div class="room-code" id="room-code-label"></div>
-      <div class="status" id="conn-status"><span class="dot"></span><span id="conn-status-text">接続中…</span></div>
-      <p class="hint" id="room-expiry" style="text-align:center;margin-top:0"></p>
-      <button id="room-share" class="full" style="margin-top:10px">招待リンクを共有する</button>
-      <button id="room-copy" class="teal full" style="margin-top:8px">招待リンクをコピー</button>
-      <button id="room-leave" class="ghost full" style="margin-top:8px">部屋を出る</button>
-      <p class="hint">この部屋のメンバー・支出・選択肢は全員のスマホにリアルタイムで同期されます。リンクを知っている人は誰でも編集できます。</p>
+      <div class="room-in-row">
+        <span class="room-label">部屋</span>
+        <span class="room-code" id="room-code-label"></span>
+        <span class="status" id="conn-status"><span class="dot"></span><span id="conn-status-text">接続中…</span></span>
+        <span class="spacer"></span>
+        <button id="room-share" class="small">招待を共有</button>
+        <button id="room-copy" class="teal small">リンクをコピー</button>
+        <button id="room-leave" class="ghost small">出る</button>
+      </div>
+      <p class="hint" id="room-expiry" style="margin-top:6px"></p>
+      <details class="howto" style="margin-top:8px">
+        <summary>別の部屋を作る／参加する</summary>
+        <button id="room-create2" class="full" style="margin-top:10px">新しい部屋を作る</button>
+        <label class="f" for="room-code-input2">部屋コードで参加（6文字）</label>
+        <div class="row">
+          <input type="text" id="room-code-input2" class="code-input" placeholder="ABC123" maxlength="6" autocomplete="off" autocapitalize="characters">
+          <button id="room-join2" class="teal">参加</button>
+        </div>
+        <p class="hint">移動すると今の部屋からは出ます（データは残ります）。リンクを知っている人は誰でも編集できます。</p>
+      </details>
     </div>
   </div>
+  <div class="room-show-wrap" id="room-show-wrap" hidden>
+    <button id="room-show" class="room-show-link" type="button">みんなで使う（部屋）</button>
+  </div>
+  <script>
+    try {
+      if (localStorage.getItem("tabipon-solo-mode") === "1" && !new URLSearchParams(location.search).get("room")) {
+        document.getElementById("room-card").hidden = true;
+        document.getElementById("room-show-wrap").hidden = false;
+      }
+    } catch (e) {}
+  </script>
 
   <div class="card member-card">
     <h2>メンバー</h2>
@@ -370,6 +406,8 @@ let members = [];
 let expenses = [];
 let choices = [];
 let room = null; // {code, expiresAt(ms|null), unsubs:[関数], selfJoinAttempted}
+let soloMode = false; // 部屋を作らないで使う選択（端末に保存）
+try { soloMode = localStorage.getItem("tabipon-solo-mode") === "1"; } catch (e) {}
 let myName = "";
 try { myName = (localStorage.getItem("tabipon-username") || "").trim().slice(0, LIMITS.name); } catch (e) {}
 let fb = null;   // Firebaseモジュール＋db（遅延読み込み）
@@ -707,8 +745,12 @@ function inviteUrl(code) {
   return location.origin + location.pathname + "?room=" + code;
 }
 function renderRoomCard() {
+  const hideRoomCard = !room && soloMode;
+  $("room-card").hidden = hideRoomCard;
+  $("room-show-wrap").hidden = !hideRoomCard;
   $("room-out").hidden = !!room;
   $("room-in").hidden = !room;
+  $("room-card").classList.toggle("compact", !!room);
   if (room) {
     $("room-code-label").textContent = room.code;
     if (isExpired()) {
@@ -781,7 +823,7 @@ async function joinRoom(rawCode) {
   }
 }
 async function createRoom() {
-  const btn = $("room-create");
+  const btn = room ? $("room-create2") : $("room-create");
   btn.disabled = true;
   try {
     await ensureFb();
@@ -819,8 +861,22 @@ function leaveRoom() {
   toast("部屋を出ました（この端末だけのモード）");
 }
 $("room-create").onclick = createRoom;
+$("room-solo").onclick = () => {
+  soloMode = true;
+  try { localStorage.setItem("tabipon-solo-mode", "1"); } catch (e) {}
+  renderRoomCard();
+  toast("この端末だけのモードで使います");
+};
+$("room-show").onclick = () => {
+  soloMode = false;
+  try { localStorage.removeItem("tabipon-solo-mode"); } catch (e) {}
+  renderRoomCard();
+};
+$("room-create2").onclick = createRoom;
 $("room-join").onclick = () => joinRoom($("room-code-input").value);
+$("room-join2").onclick = () => joinRoom($("room-code-input2").value);
 $("room-code-input").addEventListener("keydown", e => { if (e.key === "Enter") joinRoom($("room-code-input").value); });
+$("room-code-input2").addEventListener("keydown", e => { if (e.key === "Enter") joinRoom($("room-code-input2").value); });
 $("room-leave").onclick = leaveRoom;
 $("room-copy").onclick = () => { if (room) copyText(inviteUrl(room.code)); };
 $("room-share").onclick = async () => {
