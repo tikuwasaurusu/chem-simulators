@@ -1418,7 +1418,10 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
       applyResult();
     } else {
       streakEl.textContent = "";
-      hintEl.textContent = "タップでスキップ";
+      // 初回開示の時点からロックする。暗転までの間に連打されても
+      // スキップ処理が復活演出全体を飛ばさないようにするため
+      revivalLocked = true;
+      hintEl.textContent = "";
       later(startRevival, 1400); // 結果を見せてから暗転する
     }
   };
@@ -1483,14 +1486,13 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     later(() => { if (!closed) reveal(true); }, shuffleAt + 1280);
   };
   const skipToFinal = () => {
-    revivalTimers.forEach(clearTimeout); revivalTimers.length = 0;
     if (revival && !revivalDone) {
-      // スキップ時は演出を飛ばして最終結果をそのまま出す
-      revivalDone = true;
-      winner = revivalWinner;
-      rarity = RARITIES[RARITIES.length - 1]; // スキップ時も再抽選結果は虹色のLEGEND
-      promoStage = RARITIES.indexOf(rarity);
+      // 復活が確定している回は、スキップしても初回開示までしか進めない。
+      // 復活演出は連打中でも最後まで見せる
+      if (!revealed) reveal(false);
+      return;
     }
+    revivalTimers.forEach(clearTimeout); revivalTimers.length = 0;
     reveal(true);
   };
   const close = () => {
@@ -1507,8 +1509,12 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     skipBtn.onclick = null;
   };
   const onTap = () => {
-    if (finalRevealed) close();
-    else if (!revivalLocked) skipToFinal(); // 復活演出の暗転〜再抽選中はタップを無視する
+    if (finalRevealed) {
+      // 連打の余りで最終結果が一瞬で閉じないよう、開示直後は閉じない
+      if (performance.now() - revealAt < 700) return;
+      close();
+    }
+    else if (!revivalLocked) skipToFinal(); // 復活演出の初回開示〜再抽選中はタップを無視する
   };
   overlay.onclick = onTap;
   skipBtn.onclick = onTap;
