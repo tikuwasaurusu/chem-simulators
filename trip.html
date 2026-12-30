@@ -107,6 +107,11 @@
   nav.tabs button.on{color:var(--tab,var(--accent));font-weight:700;box-shadow:inset 0 3px 0 var(--tab,var(--accent))}
   section.panel{display:none}
   section.panel.on{display:block}
+  main{touch-action:pan-y}
+  #panels{position:relative}
+  #panels.swiping{overflow:hidden}
+  #panels.swiping section.panel{will-change:transform}
+  section.panel.peek{display:block;position:absolute;top:0;left:0;width:100%}
   #install-hint{padding-top:10px;text-align:left}
   footer{color:var(--muted);font-size:12px;padding:10px 2px 6px}
   .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#3d352d;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;white-space:nowrap;max-width:92vw;text-overflow:ellipsis;overflow:hidden}
@@ -176,6 +181,7 @@
           <li>受け取った人はリンクを開くだけで同じ部屋に入れる</li>
           <li>名前を登録すると自動でメンバーに入るので、払った人が支出を追加していく</li>
           <li>最後に「精算」を見て、表示どおりに払えば終わり</li>
+          <li>画面を横にスワイプすると、割り勘・ルーレットなどのタブが切り替わります</li>
         </ol>
         <p>名前はニックネームで大丈夫です。リンク（部屋コード）を知っている人は誰でも見て編集できるので、知らない人には送らないでください。部屋は作成から30日で期限切れになり、見るだけになります。</p>
       </details>
@@ -202,6 +208,7 @@
     <p class="hint" id="member-hint">まず旅行のメンバーを入れてください。全機能で共通です。</p>
   </div>
 
+  <div id="panels">
   <section class="panel on" id="panel-money">
     <div class="card">
       <h2>支出を追加</h2>
@@ -305,6 +312,7 @@
       </div>
     </div>
   </section>
+  </div>
 
   <p class="hint" id="install-hint" style="text-align:center">
     ホーム画面に追加するとアプリのように使えます<br>
@@ -1214,12 +1222,122 @@ $("coin-go").onclick = () => {
 };
 
 /* ---- タブ ---- */
-$("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
-  $("tabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+const TAB_ORDER = [...$("tabs").querySelectorAll("button")].map(b => b.dataset.panel);
+let currentPanel = "money";
+function switchPanel(name) {
+  currentPanel = name;
+  $("tabs").querySelectorAll("button").forEach(x =>
+    x.classList.toggle("on", x.dataset.panel === name));
   document.querySelectorAll("section.panel").forEach(p =>
-    p.classList.toggle("on", p.id === "panel-" + b.dataset.panel));
+    p.classList.toggle("on", p.id === "panel-" + name));
+}
+$("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
+  switchPanel(b.dataset.panel);
   window.scrollTo({top: 0});
 });
+
+/* ---- 横スワイプでタブ切り替え ----
+   指に追随して隣のパネルが入ってくる。端では抵抗だけかかって戻る。 */
+(() => {
+  const wrap = $("panels");
+  const main = document.querySelector("main");
+  let startX = 0, startY = 0, dx = 0, tracking = false, locked = false, aborted = false;
+  let curEl = null, nextEl = null, nextName = null, width = 0;
+
+  function cleanup() {
+    wrap.classList.remove("swiping");
+    wrap.style.height = "";
+    document.querySelectorAll("section.panel").forEach(p => {
+      p.classList.remove("peek");
+      p.style.transform = "";
+      p.style.transition = "";
+    });
+    tracking = locked = aborted = false;
+    curEl = nextEl = nextName = null;
+    dx = 0;
+  }
+
+  function inHorizontalScroller(el) {
+    for (let n = el; n && n !== main; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 4) {
+        const ox = getComputedStyle(n).overflowX;
+        if (ox === "auto" || ox === "scroll") return true;
+      }
+    }
+    return false;
+  }
+
+  main.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "touch" || !e.isPrimary || tracking || wrap.classList.contains("swiping")) return;
+    if (!$("name-modal").hidden) return;
+    if (e.target.closest("input,select,textarea,button,label,a,summary,[contenteditable]")) return;
+    if (inHorizontalScroller(e.target)) return;
+    startX = e.clientX; startY = e.clientY; dx = 0;
+    tracking = true; locked = false; aborted = false;
+  }, {passive: true});
+
+  main.addEventListener("pointermove", e => {
+    if (!tracking || e.pointerType !== "touch" || !e.isPrimary) return;
+    const mx = e.clientX - startX, my = e.clientY - startY;
+    if (!locked) {
+      if (Math.abs(mx) < 12 && Math.abs(my) < 12) return;
+      if (Math.abs(mx) <= Math.abs(my)) { aborted = true; tracking = false; return; }
+      locked = true;
+      curEl = $("panel-" + currentPanel);
+      width = wrap.clientWidth;
+      wrap.style.height = curEl.offsetHeight + "px";
+      wrap.classList.add("swiping");
+    }
+    dx = mx;
+    const idx = TAB_ORDER.indexOf(currentPanel);
+    const dir = dx < 0 ? 1 : -1; // 左スワイプ=次のタブ
+    const name = TAB_ORDER[idx + dir] || null;
+    if (name !== nextName) {
+      if (nextEl) { nextEl.classList.remove("peek"); nextEl.style.transform = ""; }
+      nextName = name;
+      nextEl = name ? $("panel-" + name) : null;
+      if (nextEl) nextEl.classList.add("peek");
+    }
+    if (nextEl) {
+      curEl.style.transform = "translateX(" + dx + "px)";
+      nextEl.style.transform = "translateX(" + (dx + dir * width) + "px)";
+    } else {
+      curEl.style.transform = "translateX(" + dx * 0.3 + "px)"; // 端では抵抗
+    }
+  }, {passive: true});
+
+  function finish() {
+    if (!tracking) return;
+    if (!locked) { tracking = false; return; }
+    const dir = dx < 0 ? 1 : -1;
+    const commit = nextEl && Math.abs(dx) >= 60;
+    const cur = curEl, nxt = nextEl, name = nextName;
+    tracking = false;
+    const ease = "transform .25s ease";
+    cur.style.transition = ease;
+    if (nxt) nxt.style.transition = ease;
+    wrap.style.transition = "height .25s ease";
+    if (commit) {
+      cur.style.transform = "translateX(" + (-dir * width) + "px)";
+      nxt.style.transform = "translateX(0)";
+      wrap.style.height = nxt.offsetHeight + "px";
+    } else {
+      cur.style.transform = "translateX(0)";
+      if (nxt) nxt.style.transform = "translateX(" + (dir * width) + "px)";
+    }
+    setTimeout(() => {
+      wrap.style.transition = "";
+      if (commit) {
+        switchPanel(name);
+        const top = wrap.getBoundingClientRect().top + window.scrollY;
+        if (window.scrollY > top) window.scrollTo({top: Math.max(0, top - 8)});
+      }
+      cleanup();
+    }, 260);
+  }
+  main.addEventListener("pointerup", finish, {passive: true});
+  main.addEventListener("pointercancel", finish, {passive: true});
+})();
 
 /* ---- 初期化 ---- */
 loadLocal();
