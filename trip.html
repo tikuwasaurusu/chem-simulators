@@ -129,6 +129,9 @@
   /* ガチャ演出 */
   #gacha-overlay{position:fixed;inset:0;z-index:60;background:rgba(8,8,18,0);display:none;align-items:center;justify-content:center;transition:background .35s;overflow:hidden}
   #gacha-overlay.on{display:flex;background:rgba(8,8,18,.93)}
+  #gacha-overlay.revival{background:rgba(2,2,10,.985)}
+  #gacha-name.revival-q{animation:revival-pulse .7s ease-in-out infinite}
+  @keyframes revival-pulse{0%,100%{opacity:.25}50%{opacity:1}}
   #gacha-canvas{position:absolute;inset:0;width:100%;height:100%}
   #gacha-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
   #gacha-flash.go{animation:gacha-flash .45s ease-out forwards}
@@ -1219,15 +1222,19 @@ updateMuteBtn();
 function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
   unlockAudio(); // タップの同期処理内でAudioContextを起こす（iOS必須）
   // 抽選はタップ瞬間に確定。演出は見せるだけ
-  const winner = pool[Math.floor(Math.random() * pool.length)];
-  const rarity = rollRarity();
+  let winner = pool[Math.floor(Math.random() * pool.length)];
+  let rarity = rollRarity();
   const histKey = "tabipon-gacha-last-" + (kind || "member");
-  let streak = 1;
-  try {
-    const prev = JSON.parse(localStorage.getItem(histKey) || "null");
-    if (prev && prev.name === winner) streak = (prev.count || 1) + 1;
-    localStorage.setItem(histKey, JSON.stringify({name: winner, count: streak}));
-  } catch (e) {}
+  // 復活演出: 5%で、結果開示の直後に暗転して再抽選する。
+  // 再抽選は初回当選者を除いて均等に引くので、最終的な当選確率は全員均等のまま。
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const REVIVAL_RATE = 0.05;
+  let revival = !reducedMotion && pool.length >= 2 && Math.random() < REVIVAL_RATE;
+  let revivalWinner = null;
+  if (revival) {
+    const rest = pool.filter(x => x !== winner);
+    revivalWinner = rest[Math.floor(Math.random() * rest.length)];
+  }
 
   goBtn.disabled = true;
   skipBtn.hidden = false;
@@ -1235,7 +1242,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
   const nameEl = $("gacha-name"), rarityEl = $("gacha-rarity"), starsEl = $("gacha-stars");
   const titleEl = $("gacha-title"), streakEl = $("gacha-streak"), hintEl = $("gacha-hint");
   const flashEl = $("gacha-flash"), canvas = $("gacha-canvas");
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = reducedMotion;
   overlay.classList.add("on");
   rarityEl.textContent = ""; starsEl.textContent = ""; titleEl.textContent = ""; streakEl.textContent = "";
   nameEl.className = ""; rarityEl.className = "";
@@ -1269,7 +1276,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
   let lastShuffle = 0, shuffleGap = 55;
   let raf = null;
   const promoColors = ["#5fc9ff", "#b48cff", "#ffd94d", "#ff8ad8"];
-  const promoStage = RARITIES.indexOf(rarity); // どこまで昇格するか
+  let promoStage = RARITIES.indexOf(rarity); // どこまで昇格するか
 
   const applyResult = () => {
     resultEl.textContent = winner;
@@ -1280,9 +1287,14 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
       resultEl.style.background = `color-mix(in srgb, ${c} 10%, #fff)`;
     }
   };
-  const reveal = () => {
-    if (revealed) return;
-    revealed = true; phase = "reveal";
+  let finalRevealed = false, revivalDone = false, revealAt = 0;
+  const revivalTimers = [];
+  const later = (fn, ms) => revivalTimers.push(setTimeout(fn, ms));
+  const reveal = (isFinal) => {
+    if (isFinal) { if (finalRevealed) return; finalRevealed = true; }
+    else if (revealed) return;
+    revealed = true; phase = "reveal"; revealAt = performance.now();
+    overlay.classList.remove("revival");
     stage.classList.remove("shake");
     if (!reduced) {
       flashEl.classList.remove("go"); void flashEl.offsetWidth; flashEl.classList.add("go");
@@ -1300,31 +1312,93 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     if (rarity.key === "LEGEND") rarityEl.className = "rarity-rainbow";
     starsEl.textContent = "★".repeat(rarity.stars);
     nameEl.textContent = winner;
+    nameEl.classList.remove("land"); void nameEl.offsetWidth;
     nameEl.style.color = rarity.key === "LEGEND" ? "#fff" : rarity.color;
     if (rarity.key === "LEGEND") nameEl.className = "rarity-rainbow land";
     else nameEl.className = "land";
     titleEl.textContent = "称号：" + rarity.title;
-    streakEl.textContent = streak >= 2 ? streak + "連続！" : "";
-    hintEl.textContent = "タップで閉じる";
-    applyResult();
+    if (isFinal) {
+      // 連続当選と履歴は最終結果で記録する
+      let streak = 1;
+      try {
+        const prev = JSON.parse(localStorage.getItem(histKey) || "null");
+        if (prev && prev.name === winner) streak = (prev.count || 1) + 1;
+        localStorage.setItem(histKey, JSON.stringify({name: winner, count: streak}));
+      } catch (e) {}
+      const marks = [];
+      if (revivalDone) marks.push("復活！");
+      if (streak >= 2) marks.push(streak + "連続！");
+      streakEl.textContent = marks.join("　");
+      hintEl.textContent = "タップで閉じる";
+      applyResult();
+    } else {
+      streakEl.textContent = "";
+      hintEl.textContent = "タップでスキップ";
+      later(startRevival, 1100); // 結果を見せてから暗転する
+    }
+  };
+  const startRevival = () => {
+    if (closed || finalRevealed || revivalDone) return;
+    revivalDone = true;
+    winner = revivalWinner;
+    rarity = RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + 1)]; // 1段階昇格
+    promoStage = RARITIES.indexOf(rarity);
+    phase = "revival-dark";
+    overlay.classList.add("revival");
+    stage.classList.remove("shake");
+    rarityEl.textContent = ""; starsEl.textContent = ""; titleEl.textContent = ""; streakEl.textContent = "";
+    nameEl.className = "revival-q"; nameEl.style.color = "#fff"; nameEl.textContent = "……？";
+    hintEl.textContent = "タップでスキップ";
+    particles.length = 0;
+    tone(330, 82, 0.8, "sawtooth", 0.14); // 専用の煽り音
+    tone(165, 41, 0.8, "triangle", 0.18, 0.1);
+    if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    later(() => {
+      if (closed || finalRevealed) return;
+      phase = "revival-shuffle";
+      nameEl.className = "";
+      rarityEl.textContent = "再抽選！";
+      rarityEl.style.color = rarity.color;
+      shuffleGap = 55;
+      tone(220, 1200, 0.85, "sawtooth", 0.10);
+    }, 750);
+    later(() => {
+      if (closed || finalRevealed) return;
+      phase = "revival-silence";
+      nameEl.textContent = ""; rarityEl.textContent = "";
+      particles.length = 0;
+    }, 1600);
+    later(() => { if (!closed) reveal(true); }, 1780);
+  };
+  const skipToFinal = () => {
+    revivalTimers.forEach(clearTimeout); revivalTimers.length = 0;
+    if (revival && !revivalDone) {
+      // スキップ時は演出を飛ばして最終結果をそのまま出す
+      revivalDone = true;
+      winner = revivalWinner;
+      rarity = RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + 1)];
+      promoStage = RARITIES.indexOf(rarity);
+    }
+    reveal(true);
   };
   const close = () => {
     if (closed) return;
     closed = true;
     cancelAnimationFrame(raf);
-    overlay.classList.remove("on");
+    revivalTimers.forEach(clearTimeout);
+    overlay.classList.remove("on", "revival");
     stage.classList.remove("shake");
     goBtn.disabled = false;
     skipBtn.hidden = true;
     overlay.onclick = null;
     skipBtn.onclick = null;
   };
-  overlay.onclick = () => { if (revealed) close(); else reveal(); };
-  skipBtn.onclick = () => { if (revealed) close(); else reveal(); };
+  overlay.onclick = () => { if (finalRevealed) close(); else skipToFinal(); };
+  skipBtn.onclick = () => { if (finalRevealed) close(); else skipToFinal(); };
 
   if (reduced) {
     nameEl.textContent = "抽選中…";
-    setTimeout(() => { reveal(); }, 600);
+    setTimeout(() => { reveal(true); }, 600);
     return;
   }
 
@@ -1337,9 +1411,9 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
       if (t < 1600) phase = "charge";
       else if (t < 2400) phase = "promote";
       else if (t < 2580) phase = "silence";
-      else { reveal(); }
+      else { reveal(!revival); }
     }
-    if (phase === "charge" || phase === "promote") {
+    if (phase === "charge" || phase === "promote" || phase === "revival-shuffle") {
       for (let i = 0; i < 3; i++) spawnGather();
       if (now - lastShuffle > shuffleGap) {
         lastShuffle = now;
@@ -1354,7 +1428,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
         rarityEl.style.color = promoColors[step];
         stage.classList.add("shake");
       }
-    } else if (phase === "silence") {
+    } else if (phase === "silence" || phase === "revival-silence") {
       stage.classList.remove("shake");
       nameEl.textContent = "";
       rarityEl.textContent = "";
@@ -1362,7 +1436,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     }
     if (phase === "reveal") {
       // 光条と衝撃波リング
-      const rt = (now - started - 2580) / 1000;
+      const rt = (now - revealAt) / 1000;
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(now / 2400);
