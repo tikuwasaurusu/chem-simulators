@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="たびポン">
 <title>たびポン｜旅行の割り勘・ルーレット・投票</title>
-<meta name="description" content="たびポン。旅行や飲み会の割り勘・精算を自動計算。部屋を作ってリンクを送れば、全員のスマホから支出を追加できてリアルタイムに同期。ルーレット・匿名投票・チーム分け・順番決め・サイコロも入り。アカウント登録不要。">
+<meta name="description" content="たびポン。旅行や飲み会の割り勘・精算を自動計算。部屋を作ってリンクを送れば、全員のスマホから支出を追加できてリアルタイムに同期。ルーレット・匿名投票・チーム分け・順番決めも入り。アカウント登録不要。">
 <meta property="og:title" content="たびポン｜旅行の割り勘・ルーレット・投票">
 <meta property="og:description" content="たびポン。部屋のリンクを送れば全員で支出を追加できて、精算が自動で出る。ルーレット・匿名投票・チーム分け・順番決めも。">
 <meta property="og:type" content="website">
@@ -46,8 +46,16 @@
   .card h2{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.06em;margin:0 0 12px;display:flex;align-items:center;gap:8px}
   .card h2::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--sec,var(--accent));flex:none}
   .room-card{--sec:var(--accent2)} .member-card{--sec:#b8325f}
-  #panel-money{--sec:var(--accent)} #panel-roulette{--sec:#c05621} #panel-vote{--sec:#6b4fa1}
-  #panel-team{--sec:var(--accent2)} #panel-order{--sec:#0e7c86} #panel-dice{--sec:#b8325f}
+  #panel-money{--sec:var(--accent)}
+  #sub-roulette{--sec:#c05621} #sub-vote{--sec:#6b4fa1}
+  #sub-team{--sec:var(--accent2)} #sub-order{--sec:#0e7c86}
+  .decide-switch{display:flex;gap:6px;background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:5px;margin:14px 0 0}
+  .decide-switch button{flex:1;background:none;border:none;color:var(--muted);border-radius:8px;padding:9px 2px;min-height:44px;font-size:14px;font-weight:600}
+  .decide-switch button.on{background:#fffdf9;color:var(--sub,var(--accent));box-shadow:var(--shadow)}
+  .decide-switch button[data-sub=roulette]{--sub:#c05621} .decide-switch button[data-sub=vote]{--sub:#6b4fa1}
+  .decide-switch button[data-sub=team]{--sub:var(--accent2)} .decide-switch button[data-sub=order]{--sub:#0e7c86}
+  .subpanel{display:none}
+  .subpanel.on{display:block}
   .avatar{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;flex:none;line-height:1}
   .avatar.sm{width:22px;height:22px;font-size:11px}
   .row{display:flex;gap:8px;align-items:center}
@@ -80,7 +88,7 @@
   .exp .amt{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
   .exp button{background:none;border:none;color:var(--muted);padding:6px 8px;min-height:40px}
   .total{font-size:20px;font-weight:700;margin:14px 0 2px;font-variant-numeric:tabular-nums;background:#ecf3ed;border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px}
-  #panel-vote .total{background:#f1edf8;border-left-color:#6b4fa1}
+  #sub-vote .total{background:#f1edf8;border-left-color:#6b4fa1}
   .total small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:2px}
   .settle{font-size:16px;font-weight:600;padding:11px 0;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .settle .amt{margin-left:auto;font-size:17px}
@@ -95,7 +103,6 @@
   ol.order li{padding:7px 0;border-bottom:1px solid var(--border)}
   ol.order li::marker{color:var(--c,var(--accent));font-weight:700}
   ol.order .order-name{display:inline-flex;align-items:center;gap:9px;vertical-align:middle}
-  .dice-face{font-size:88px;text-align:center;line-height:1.25;min-height:112px;color:#b8325f}
   .stepper{display:flex;align-items:center;gap:16px;justify-content:center;margin:8px 0 14px}
   .stepper button{width:44px;height:44px;border-radius:10px;font-size:20px;padding:0;background:#fffefb;color:var(--text);border-color:var(--field)}
   .stepper .n{font-size:28px;font-weight:700;min-width:84px;text-align:center;font-variant-numeric:tabular-nums;color:var(--sec,var(--accent))}
@@ -104,9 +111,7 @@
   nav.tabs button{flex:1;background:none;border:none;color:var(--muted);border-radius:0;padding:7px 2px 8px;font-size:11px;font-weight:500;min-height:56px}
   nav.tabs button .ic{display:block;line-height:0;margin-bottom:3px}
   nav.tabs button .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  nav.tabs button[data-panel=money]{--tab:var(--accent)} nav.tabs button[data-panel=roulette]{--tab:#c05621}
-  nav.tabs button[data-panel=vote]{--tab:#6b4fa1} nav.tabs button[data-panel=team]{--tab:var(--accent2)}
-  nav.tabs button[data-panel=order]{--tab:#0e7c86} nav.tabs button[data-panel=dice]{--tab:#b8325f}
+  nav.tabs button[data-panel=money]{--tab:var(--accent)} nav.tabs button[data-panel=decide]{--tab:#c05621}
   nav.tabs button.on{color:var(--tab,var(--accent));font-weight:700;box-shadow:inset 0 3px 0 var(--tab,var(--accent))}
   section.panel{display:none}
   section.panel.on{display:block}
@@ -237,7 +242,7 @@
           <li>受け取った人はリンクを開くだけで同じ部屋に入れる</li>
           <li>名前を登録すると自動でメンバーに入るので、払った人が支出を追加していく</li>
           <li>最後に「精算」を見て、表示どおりに払えば終わり</li>
-          <li>画面を横にスワイプすると、割り勘・ルーレットなどのタブが切り替わります</li>
+          <li>画面を横にスワイプすると、「割り勘」と「決める」のタブが切り替わります</li>
         </ol>
         <p>名前はニックネームで大丈夫です。リンク（部屋コード）を知っている人は誰でも見て編集できるので、知らない人には送らないでください。部屋は作成から30日で期限切れになり、見るだけになります。</p>
       </details>
@@ -315,7 +320,14 @@
     </div>
   </section>
 
-  <section class="panel" id="panel-roulette">
+  <section class="panel" id="panel-decide">
+    <div class="decide-switch" id="decide-switch" role="tablist" aria-label="決める方法">
+      <button data-sub="roulette" class="on" role="tab">ルーレット</button>
+      <button data-sub="vote" role="tab">投票</button>
+      <button data-sub="team" role="tab">チーム分け</button>
+      <button data-sub="order" role="tab">順番</button>
+    </div>
+    <div class="subpanel on" id="sub-roulette">
     <div class="card">
       <h2>ルーレット</h2>
       <p class="hint" style="margin-top:0">奢り・運転・部屋割りなど、一人をランダムで選びます。外したい人はチェックを外してください。</p>
@@ -336,9 +348,8 @@
       <button id="choice-go" class="full">回す</button>
       <button id="choice-skip" class="ghost full" style="margin-top:8px" hidden>スキップ</button>
     </div>
-  </section>
-
-  <section class="panel" id="panel-vote">
+    </div>
+    <div class="subpanel" id="sub-vote">
     <div class="card">
       <h2>匿名投票・多数決</h2>
       <p class="hint" style="margin-top:0">選択肢を作って、一人ずつ順番にタップ投票。途中の票数は見えません。</p>
@@ -356,9 +367,8 @@
       <button id="vote-start" class="full">投票をはじめる</button>
       <div id="vote-area" style="margin-top:12px"></div>
     </div>
-  </section>
-
-  <section class="panel" id="panel-team">
+    </div>
+    <div class="subpanel" id="sub-team">
     <div class="card">
       <h2>チーム分け</h2>
       <div class="stepper">
@@ -370,25 +380,14 @@
       <div id="team-result" style="margin-top:8px"></div>
       <button id="team-copy" class="teal full" style="margin-top:10px" hidden>結果をコピー</button>
     </div>
-  </section>
-
-  <section class="panel" id="panel-order">
+    </div>
+    <div class="subpanel" id="sub-order">
     <div class="card">
       <h2>順番決め</h2>
       <button id="order-go" class="full">シャッフルする</button>
       <ol class="order" id="order-result"></ol>
       <button id="order-copy" class="teal full" hidden>結果をコピー</button>
     </div>
-  </section>
-
-  <section class="panel" id="panel-dice">
-    <div class="card">
-      <h2>サイコロ・コイン</h2>
-      <div class="dice-face" id="dice-face">⚅</div>
-      <div class="row">
-        <button id="dice-go" class="full">サイコロを振る</button>
-        <button id="coin-go" class="teal full">コインを投げる</button>
-      </div>
     </div>
   </section>
   </div>
@@ -398,7 +397,7 @@
     iPhone: 共有ボタン →「ホーム画面に追加」／ Android: メニュー →「アプリをインストール」
   </p>
   <footer>
-    たびポン｜部屋のデータは30日で期限切れになります。名前はニックネーム推奨（v2026.12.30-2）<br>
+    たびポン｜部屋のデータは30日で期限切れになります。名前はニックネーム推奨（v2026.12.31-1）<br>
   </footer>
   <script>
     if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
@@ -443,11 +442,7 @@
 </div>
 <nav class="tabs" id="tabs">
   <button data-panel="money" class="on"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 7.5 12 12l3.5-4.5M12 12v5M9.3 14h5.4"/></svg></span>割り勘</button>
-  <button data-panel="roulette"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.5" fill="currentColor"/></svg></span>ルーレット</button>
-  <button data-panel="vote"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>投票</button>
-  <button data-panel="team"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 5.8a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2 2.7 4.2"/></svg></span>チーム分け</button>
-  <button data-panel="order"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></span>順番</button>
-  <button data-panel="dice"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.2 8.2h.01M15.8 8.2h.01M12 12h.01M8.2 15.8h.01M15.8 15.8h.01" stroke-width="2.6"/></svg></span>サイコロ</button>
+  <button data-panel="decide"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.5" fill="currentColor"/></svg></span>決める</button>
 </nav>
 <div class="toast" id="toast"></div>
 <div class="undo-bar" id="undo-bar"><span id="undo-msg"></span><button id="undo-btn">元に戻す</button></div>
@@ -1763,27 +1758,6 @@ $("order-copy").onclick = () => {
   copyText("【順番】\n" + lastOrder.map((m, i) => `${i + 1}. ${m}`).join("\n"));
 };
 
-/* ---- サイコロ・コイン ---- */
-const DICE = ["⚀","⚁","⚂","⚃","⚄","⚅"];
-function animateFace(finalText, faces) {
-  const el = $("dice-face");
-  let n = 0;
-  const iv = setInterval(() => {
-    el.textContent = faces[Math.floor(Math.random() * faces.length)];
-    if (++n > 10) { clearInterval(iv); el.textContent = finalText; }
-  }, 70);
-}
-$("dice-go").onclick = () => {
-  $("dice-face").style.color = "#b8325f";
-  const v = 1 + Math.floor(Math.random() * 6);
-  animateFace(DICE[v - 1] + " " + v, DICE);
-};
-$("coin-go").onclick = () => {
-  const heads = Math.random() < 0.5;
-  $("dice-face").style.color = "#a16207";
-  animateFace(heads ? "表" : "裏", ["表", "裏"]);
-};
-
 /* ---- タブ ---- */
 const TAB_ORDER = [...$("tabs").querySelectorAll("button")].map(b => b.dataset.panel);
 let currentPanel = "money";
@@ -1798,6 +1772,21 @@ $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
   switchPanel(b.dataset.panel);
   window.scrollTo({top: 0});
 });
+
+/* ---- 「決める」タブ内の切り替え（ルーレット／投票／チーム分け／順番） ---- */
+function switchSub(name) {
+  $("decide-switch").querySelectorAll("button").forEach(x =>
+    x.classList.toggle("on", x.dataset.sub === name));
+  document.querySelectorAll(".subpanel").forEach(p =>
+    p.classList.toggle("on", p.id === "sub-" + name));
+  try { localStorage.setItem("tabipon-decide-sub", name); } catch (e) {}
+}
+$("decide-switch").querySelectorAll("button").forEach(b =>
+  b.onclick = () => switchSub(b.dataset.sub));
+try {
+  const savedSub = localStorage.getItem("tabipon-decide-sub");
+  if (["roulette", "vote", "team", "order"].includes(savedSub)) switchSub(savedSub);
+} catch (e) {}
 
 /* ---- 横スワイプでタブ切り替え ----
    指に追随して隣のパネルが入ってくる。端では抵抗だけかかって戻る。 */
