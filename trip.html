@@ -125,7 +125,28 @@
   .bar-track{height:6px;background:var(--soft);margin-top:5px;border-radius:3px;overflow:hidden}
   .bar-fill{height:100%;background:var(--c,#6b4fa1);transition:width .4s;border-radius:3px}
   .bar-label .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c,#6b4fa1);margin-right:8px}
-  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+
+  /* ガチャ演出 */
+  #gacha-overlay{position:fixed;inset:0;z-index:60;background:rgba(8,8,18,0);display:none;align-items:center;justify-content:center;transition:background .35s;overflow:hidden}
+  #gacha-overlay.on{display:flex;background:rgba(8,8,18,.93)}
+  #gacha-canvas{position:absolute;inset:0;width:100%;height:100%}
+  #gacha-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  #gacha-flash.go{animation:gacha-flash .45s ease-out forwards}
+  @keyframes gacha-flash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+  #gacha-stage{position:relative;text-align:center;color:#fff;padding:24px;max-width:92vw}
+  #gacha-stage.shake{animation:gacha-shake .12s linear infinite}
+  @keyframes gacha-shake{0%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}100%{transform:translate(0,0)}}
+  #gacha-rarity{font-size:15px;font-weight:800;letter-spacing:.35em;text-indent:.35em;min-height:22px}
+  #gacha-stars{font-size:22px;letter-spacing:.2em;min-height:30px;color:#ffd94d}
+  #gacha-name{font-size:52px;font-weight:900;line-height:1.25;word-break:break-all;min-height:70px;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+  #gacha-name.land{animation:gacha-land .5s cubic-bezier(.2,1.6,.4,1) forwards}
+  @keyframes gacha-land{0%{transform:scale(2.4);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:scale(1);opacity:1}}
+  #gacha-title{font-size:17px;font-weight:700;margin-top:10px;min-height:24px}
+  #gacha-streak{font-size:20px;font-weight:900;color:#ffdf6b;margin-top:6px;min-height:26px}
+  #gacha-hint{position:absolute;bottom:34px;left:0;right:0;text-align:center;color:rgba(255,255,255,.65);font-size:13px}
+  #gacha-mute{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-size:13px}
+  .rarity-rainbow{background:linear-gradient(90deg,#ff5f6d,#ffc371,#f9f871,#6bffb8,#5fc9ff,#b48cff,#ff5f6d);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:70}
   .confetti i{position:absolute;top:-16px;width:8px;height:12px;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
   /* 部屋 */
@@ -378,6 +399,20 @@
   </div>
 </div>
 
+
+<div id="gacha-overlay" role="dialog" aria-label="抽選演出">
+  <canvas id="gacha-canvas"></canvas>
+  <div id="gacha-flash"></div>
+  <button id="gacha-mute" type="button"></button>
+  <div id="gacha-stage">
+    <div id="gacha-rarity"></div>
+    <div id="gacha-stars"></div>
+    <div id="gacha-name"></div>
+    <div id="gacha-title"></div>
+    <div id="gacha-streak"></div>
+  </div>
+  <div id="gacha-hint">タップでスキップ</div>
+</div>
 <nav class="tabs" id="tabs">
   <button data-panel="money" class="on"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 7.5 12 12l3.5-4.5M12 12v5M9.3 14h5.4"/></svg></span>割り勘</button>
   <button data-panel="roulette"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.5" fill="currentColor"/></svg></span>ルーレット</button>
@@ -1083,17 +1118,116 @@ function confetti() {
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 3600);
 }
-function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor) {
+/* ---- ガチャ演出 ---- */
+const RARITIES = [
+  {key:"NORMAL", label:"NORMAL", stars:1, color:"#5fc9ff", title:"選ばれし者", weight:60},
+  {key:"RARE", label:"RARE", stars:2, color:"#b48cff", title:"運命に選ばれし者", weight:30},
+  {key:"SUPER RARE", label:"SUPER RARE", stars:3, color:"#ffd94d", title:"黄金の運命を掴みし者", weight:9},
+  {key:"LEGEND", label:"LEGEND", stars:4, color:"#ff8ad8", title:"伝説の当選者", weight:1},
+];
+function rollRarity() {
+  let r = Math.random() * 100;
+  for (const x of RARITIES) { if ((r -= x.weight) < 0) return x; }
+  return RARITIES[0];
+}
+let gachaMuted = localStorage.getItem("tabipon-gacha-muted") === "1";
+let audioCtx = null;
+function gachaAudio() {
+  if (gachaMuted) return null;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  } catch (e) { return null; }
+}
+function tone(freqFrom, freqTo, dur, type, gain, delay) {
+  const ctx = gachaAudio(); if (!ctx) return;
+  const t = ctx.currentTime + (delay || 0);
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(freqFrom, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(1, freqTo), t + dur);
+  g.gain.setValueAtTime(gain || 0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ctx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function noiseBurst(dur, gain) {
+  const ctx = gachaAudio(); if (!ctx) return;
+  const len = Math.floor(ctx.sampleRate * dur);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+  const g = ctx.createGain(); g.gain.value = gain;
+  src.connect(f).connect(g).connect(ctx.destination);
+  src.start();
+}
+function updateMuteBtn() { $("gacha-mute").textContent = gachaMuted ? "音 OFF" : "音 ON"; }
+$("gacha-mute").onclick = (e) => {
+  e.stopPropagation();
+  gachaMuted = !gachaMuted;
+  localStorage.setItem("tabipon-gacha-muted", gachaMuted ? "1" : "0");
+  updateMuteBtn();
+};
+updateMuteBtn();
+
+function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
+  // 抽選はタップ瞬間に確定。演出は見せるだけ
   const winner = pool[Math.floor(Math.random() * pool.length)];
+  const rarity = rollRarity();
+  const histKey = "tabipon-gacha-last-" + (kind || "member");
+  let streak = 1;
+  try {
+    const prev = JSON.parse(localStorage.getItem(histKey) || "null");
+    if (prev && prev.name === winner) streak = (prev.count || 1) + 1;
+    localStorage.setItem(histKey, JSON.stringify({name: winner, count: streak}));
+  } catch (e) {}
+
   goBtn.disabled = true;
   skipBtn.hidden = false;
-  resultEl.classList.add("spin");
-  resultEl.style.color = ""; resultEl.style.background = "";
-  let delay = 55, elapsed = 0, timer = null, done = false;
-  const finish = () => {
-    if (done) return;
-    done = true;
-    clearTimeout(timer);
+  const overlay = $("gacha-overlay"), stage = $("gacha-stage");
+  const nameEl = $("gacha-name"), rarityEl = $("gacha-rarity"), starsEl = $("gacha-stars");
+  const titleEl = $("gacha-title"), streakEl = $("gacha-streak"), hintEl = $("gacha-hint");
+  const flashEl = $("gacha-flash"), canvas = $("gacha-canvas");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  overlay.classList.add("on");
+  rarityEl.textContent = ""; starsEl.textContent = ""; titleEl.textContent = ""; streakEl.textContent = "";
+  nameEl.className = ""; rarityEl.className = "";
+  nameEl.style.color = "#fff";
+  hintEl.textContent = "タップでスキップ";
+  flashEl.classList.remove("go");
+
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.floor(innerWidth * dpr);
+  canvas.height = Math.floor(innerHeight * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cx = innerWidth / 2, cy = innerHeight / 2;
+  const particles = [];
+  const spawnGather = () => {
+    if (particles.length > 140) return;
+    const a = Math.random() * Math.PI * 2, r = Math.max(innerWidth, innerHeight) * 0.55;
+    particles.push({x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, vx: 0, vy: 0, life: 1, size: 1.5 + Math.random() * 2.5, burst: false});
+  };
+  const spawnBurst = () => {
+    const colors = [rarity.color, "#ffffff", "#ffd94d", "#5fc9ff", "#ff8ad8"];
+    for (let i = 0; i < 110; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 7;
+      particles.push({x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, life: 1, size: 1.5 + Math.random() * 3, burst: true, color: colors[i % colors.length]});
+    }
+  };
+
+  let phase = "charge"; // charge -> promote -> silence -> reveal
+  let revealed = false, closed = false;
+  const started = performance.now();
+  let lastShuffle = 0, shuffleGap = 55;
+  let raf = null;
+  const promoColors = ["#5fc9ff", "#b48cff", "#ffd94d", "#ff8ad8"];
+  const promoStage = RARITIES.indexOf(rarity); // どこまで昇格するか
+
+  const applyResult = () => {
     resultEl.textContent = winner;
     resultEl.classList.remove("spin");
     if (colorFor) {
@@ -1101,25 +1235,136 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor) {
       resultEl.style.color = c;
       resultEl.style.background = `color-mix(in srgb, ${c} 10%, #fff)`;
     }
+  };
+  const reveal = () => {
+    if (revealed) return;
+    revealed = true; phase = "reveal";
+    stage.classList.remove("shake");
+    if (!reduced) {
+      flashEl.classList.remove("go"); void flashEl.offsetWidth; flashEl.classList.add("go");
+      spawnBurst();
+      noiseBurst(0.5, 0.25);
+      tone(160, 40, 0.5, "sine", 0.3);
+      const notes = [523, 659, 784, 1047, 1319];
+      const n = 2 + promoStage;
+      for (let i = 0; i < n; i++) tone(notes[i], notes[i], 0.35, "triangle", 0.14, 0.08 + i * 0.11);
+      confetti();
+      if (navigator.vibrate) navigator.vibrate(promoStage >= 2 ? [80, 50, 80, 50, 200] : [60, 40, 120]);
+    }
+    rarityEl.textContent = rarity.label;
+    rarityEl.style.color = rarity.color;
+    if (rarity.key === "LEGEND") rarityEl.className = "rarity-rainbow";
+    starsEl.textContent = "★".repeat(rarity.stars);
+    nameEl.textContent = winner;
+    nameEl.style.color = rarity.key === "LEGEND" ? "#fff" : rarity.color;
+    if (rarity.key === "LEGEND") nameEl.className = "rarity-rainbow land";
+    else nameEl.className = "land";
+    titleEl.textContent = "称号：" + rarity.title;
+    streakEl.textContent = streak >= 2 ? streak + "連続！" : "";
+    hintEl.textContent = "タップで閉じる";
+    applyResult();
+  };
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    cancelAnimationFrame(raf);
+    overlay.classList.remove("on");
+    stage.classList.remove("shake");
     goBtn.disabled = false;
     skipBtn.hidden = true;
-    if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
-    if (Math.random() < 0.12) confetti();
+    overlay.onclick = null;
+    skipBtn.onclick = null;
   };
-  skipBtn.onclick = finish;
-  const tick = () => {
-    resultEl.textContent = pool[Math.floor(Math.random() * pool.length)];
-    elapsed += delay;
-    delay *= 1.16; // 減速
-    if (elapsed < 2400) timer = setTimeout(tick, delay);
-    else finish();
+  overlay.onclick = () => { if (revealed) close(); else reveal(); };
+  skipBtn.onclick = () => { if (revealed) close(); else reveal(); };
+
+  if (reduced) {
+    nameEl.textContent = "抽選中…";
+    setTimeout(() => { reveal(); }, 600);
+    return;
+  }
+
+  tone(180, 900, 1.9, "sawtooth", 0.045); // 溜め音
+  const frame = (now) => {
+    if (closed) return;
+    const t = now - started;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    if (!revealed) {
+      if (t < 1600) phase = "charge";
+      else if (t < 2400) phase = "promote";
+      else if (t < 2580) phase = "silence";
+      else { reveal(); }
+    }
+    if (phase === "charge" || phase === "promote") {
+      for (let i = 0; i < 3; i++) spawnGather();
+      if (now - lastShuffle > shuffleGap) {
+        lastShuffle = now;
+        nameEl.textContent = pool[Math.floor(Math.random() * pool.length)];
+        tone(700 + Math.random() * 500, 700, 0.04, "square", 0.02);
+        shuffleGap = Math.min(190, shuffleGap * 1.045);
+      }
+      if (phase === "promote") {
+        const step = Math.min(promoStage, Math.floor((t - 1600) / 800 * (promoStage + 1)));
+        nameEl.style.color = promoColors[step];
+        rarityEl.textContent = ["NORMAL", "RARE", "SUPER RARE", "LEGEND"][step] + "…？";
+        rarityEl.style.color = promoColors[step];
+        stage.classList.add("shake");
+      }
+    } else if (phase === "silence") {
+      stage.classList.remove("shake");
+      nameEl.textContent = "";
+      rarityEl.textContent = "";
+      particles.length = 0;
+    }
+    if (phase === "reveal") {
+      // 光条と衝撃波リング
+      const rt = (now - started - 2580) / 1000;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(now / 2400);
+      ctx.fillStyle = rarity.color + "22";
+      for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.lineTo(Math.max(innerWidth, innerHeight), -26);
+        ctx.lineTo(Math.max(innerWidth, innerHeight), 26);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      if (rt >= 0 && rt < 0.9) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 30 + rt * Math.max(innerWidth, innerHeight) * 0.75, 0, Math.PI * 2);
+        ctx.strokeStyle = rarity.color;
+        ctx.globalAlpha = Math.max(0, 0.85 - rt);
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      if (p.burst) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.vx *= 0.985; p.life -= 0.011;
+      } else {
+        const dx = cx - p.x, dy = cy - p.y, d = Math.hypot(dx, dy) || 1;
+        const sp = Math.min(14, 2600 / Math.max(60, d));
+        p.x += dx / d * sp; p.y += dy / d * sp;
+        if (d < 26) p.life -= 0.2;
+      }
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      ctx.fillStyle = p.color || (phase === "promote" ? nameEl.style.color : "#9fd8ff");
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    raf = requestAnimationFrame(frame);
   };
-  tick();
+  raf = requestAnimationFrame(frame);
 }
 $("roulette-go").onclick = () => {
   const pool = [...$("roulette-targets").querySelectorAll("input:checked")].map(c => c.value);
   if (!pool.length) { toast("メンバーを選んでください"); return; }
-  spinRoulette(pool, $("roulette-result"), $("roulette-go"), $("roulette-skip"), colorForName);
+  spinRoulette(pool, $("roulette-result"), $("roulette-go"), $("roulette-skip"), colorForName, "member");
 };
 
 /* ---- 選択肢ルーレット（部屋では共有） ---- */
@@ -1159,7 +1404,7 @@ $("choice-name").addEventListener("keydown", e => { if (e.key === "Enter") addCh
 $("choice-go").onclick = () => {
   if (choices.length < 2) { toast("選択肢を2つ以上入れてください"); return; }
   spinRoulette(choices.map(c => c.name), $("choice-result"), $("choice-go"), $("choice-skip"),
-    name => PALETTE[Math.max(0, choices.findIndex(c => c.name === name)) % PALETTE.length]);
+    name => PALETTE[Math.max(0, choices.findIndex(c => c.name === name)) % PALETTE.length], "choice");
 };
 
 /* ---- 匿名投票（この端末で完結） ---- */
