@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./tabipon-icon-192.png">
+<meta name="theme-color" content="#f59e0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="たびポン">
 <title>たびポン｜旅行の割り勘・ルーレット・投票</title>
 <meta name="description" content="たびポン。旅行や飲み会の割り勘・精算を自動計算。部屋を作ってリンクを送れば、全員のスマホから支出を追加できてリアルタイムに同期。ルーレット・匿名投票・チーム分け・順番決め・サイコロも入り。登録不要。">
 <meta property="og:title" content="たびポン｜旅行の割り勘・ルーレット・投票">
@@ -258,9 +265,19 @@
     </div>
   </section>
 
+  <p class="hint" id="install-hint" style="text-align:center">
+    ホーム画面に追加するとアプリのように使えます<br>
+    iPhone: 共有ボタン →「ホーム画面に追加」／ Android: メニュー →「アプリをインストール」
+  </p>
   <footer>
     たびポン｜部屋のデータは30日で期限切れになります。名前はニックネーム推奨<br>
   </footer>
+  <script>
+    if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+      var ih = document.getElementById("install-hint");
+      if (ih) ih.style.display = "none";
+    }
+  </script>
 </main>
 
 <nav class="tabs" id="tabs">
