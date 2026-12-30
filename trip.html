@@ -134,16 +134,16 @@
   @keyframes revival-pulse{0%,100%{opacity:.25}50%{opacity:1}}
   /* 復活演出: 金色の虎 */
   #gacha-tiger-wrap{position:absolute;left:50%;top:50%;width:min(100vw,100vh);height:min(100vw,100vh);transform:translate(-50%,-50%);pointer-events:none;opacity:0;z-index:1}
-  #gacha-tiger{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);filter:brightness(.03) saturate(1.4);transition:filter .25s ease,transform .7s cubic-bezier(.16,1,.3,1)}
+  #gacha-tiger{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);filter:brightness(.03) saturate(1.4);transition:filter .55s ease,transform 1.3s cubic-bezier(.16,1,.3,1)}
   #gacha-tiger-wrap.eyes{opacity:1}
   #gacha-tiger-wrap.zoom{opacity:1}
   #gacha-tiger-wrap.zoom #gacha-tiger{transform:scale(1.38);filter:brightness(1.15) saturate(1.35) contrast(1.08)}
   #gacha-tiger-wrap.roar{animation:tiger-shake .09s linear infinite}
-  #gacha-tiger-wrap.out{opacity:0;transition:opacity .3s ease}
+  #gacha-tiger-wrap.out{opacity:0;transition:opacity .55s ease}
   #gacha-tiger-wrap.out #gacha-tiger{transform:scale(1.55);filter:brightness(1.6) saturate(1.2)}
   @keyframes tiger-shake{0%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% + 5px),calc(-50% - 3px)) rotate(.4deg)}50%{transform:translate(calc(-50% - 5px),calc(-50% + 3px)) rotate(-.4deg)}75%{transform:translate(calc(-50% + 3px),calc(-50% + 4px))}100%{transform:translate(-50%,-50%)}}
   .tiger-eye{position:absolute;width:4.5%;height:2.2%;border-radius:50%;background:radial-gradient(ellipse,#fff6c8 0,#ffd94d 35%,rgba(255,140,0,.55) 65%,transparent 75%);box-shadow:0 0 18px 8px rgba(255,190,40,.85),0 0 46px 22px rgba(255,140,0,.45);opacity:0;transform:translate(-50%,-50%)}
-  #gacha-tiger-wrap.eyes .tiger-eye{animation:tiger-eye-glow .65s ease-in-out infinite alternate}
+  #gacha-tiger-wrap.eyes .tiger-eye{animation:tiger-eye-glow .9s ease-in-out infinite alternate}
   #gacha-tiger-wrap.zoom .tiger-eye{opacity:0}
   @keyframes tiger-eye-glow{from{opacity:.55}to{opacity:1}}
   #gacha-stage{z-index:2}
@@ -163,7 +163,8 @@
   #gacha-streak{font-size:20px;font-weight:900;color:#ffdf6b;margin-top:6px;min-height:26px}
   #gacha-hint{position:absolute;bottom:34px;left:0;right:0;text-align:center;color:rgba(255,255,255,.65);font-size:13px}
   #gacha-mute{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-size:13px}
-  .rarity-rainbow{background:linear-gradient(90deg,#ff5f6d,#ffc371,#f9f871,#6bffb8,#5fc9ff,#b48cff,#ff5f6d);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .rarity-rainbow{background:linear-gradient(90deg,#ff5f6d,#ffc371,#f9f871,#6bffb8,#5fc9ff,#b48cff,#ff5f6d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbow-flow 1.6s linear infinite}
+  @keyframes rainbow-flow{to{background-position:200% 0}}
   .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:70}
   .confetti i{position:absolute;top:-16px;width:8px;height:12px;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -1127,11 +1128,11 @@ $("exp-clear").onclick = async () => {
 };
 
 /* ---- ルーレット ---- */
-function confetti() {
+function confetti(rainbow) {
   const box = document.createElement("div");
   box.className = "confetti";
-  const colors = PALETTE;
-  for (let i = 0; i < 70; i++) {
+  const colors = rainbow ? ["#ff5f6d", "#ff9f43", "#f9f871", "#6bffb8", "#5fc9ff", "#b48cff", "#ff8ad8"] : PALETTE;
+  for (let i = 0; i < (rainbow ? 140 : 70); i++) {
     const piece = document.createElement("i");
     piece.style.left = Math.random() * 100 + "vw";
     piece.style.background = colors[i % colors.length];
@@ -1246,7 +1247,7 @@ let tigerReady = false;
 // 咆哮風サウンド: ノイズ＋重低音を歪ませて合成する
 function roarSound() {
   withAudio(ctx => {
-    const t = ctx.currentTime, dur = 1.15;
+    const t = ctx.currentTime, dur = 1.55;
     const shaper = ctx.createWaveShaper();
     const curve = new Float32Array(256);
     for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(2.6 * x); }
@@ -1254,7 +1255,7 @@ function roarSound() {
     const out = ctx.createGain();
     out.gain.setValueAtTime(0.0001, t);
     out.gain.exponentialRampToValueAtTime(0.85, t + 0.09);
-    out.gain.setValueAtTime(0.85, t + 0.55);
+    out.gain.setValueAtTime(0.85, t + 0.9);
     out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     shaper.connect(out).connect(masterGain);
     // ノイズ（息と唸り）
@@ -1266,7 +1267,7 @@ function roarSound() {
     const src = ctx.createBufferSource(); src.buffer = buf;
     const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.1;
     bp.frequency.setValueAtTime(260, t);
-    bp.frequency.exponentialRampToValueAtTime(880, t + 0.28);
+    bp.frequency.exponentialRampToValueAtTime(880, t + 0.42);
     bp.frequency.exponentialRampToValueAtTime(300, t + dur);
     const ng = ctx.createGain(); ng.gain.value = 0.9;
     src.connect(bp).connect(ng).connect(shaper);
@@ -1313,7 +1314,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
   const reduced = reducedMotion;
   overlay.classList.add("on");
   rarityEl.textContent = ""; starsEl.textContent = ""; titleEl.textContent = ""; streakEl.textContent = "";
-  nameEl.className = ""; rarityEl.className = "";
+  nameEl.className = ""; rarityEl.className = ""; starsEl.className = ""; titleEl.className = ""; streakEl.className = "";
   nameEl.style.color = "#fff";
   hintEl.textContent = "タップでスキップ";
   flashEl.classList.remove("go");
@@ -1331,9 +1332,11 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     const a = Math.random() * Math.PI * 2, r = Math.max(innerWidth, innerHeight) * 0.55;
     particles.push({x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, vx: 0, vy: 0, life: 1, size: 1.5 + Math.random() * 2.5, burst: false});
   };
-  const spawnBurst = () => {
-    const colors = [rarity.color, "#ffffff", "#ffd94d", "#5fc9ff", "#ff8ad8"];
-    for (let i = 0; i < 110; i++) {
+  const spawnBurst = (rainbow) => {
+    const colors = rainbow
+      ? ["#ff5f6d", "#ff9f43", "#f9f871", "#6bffb8", "#5fc9ff", "#b48cff", "#ff8ad8", "#ffffff"]
+      : [rarity.color, "#ffffff", "#ffd94d", "#5fc9ff", "#ff8ad8"];
+    for (let i = 0; i < (rainbow ? 170 : 110); i++) {
       const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 7;
       particles.push({x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, life: 1, size: 1.5 + Math.random() * 3, burst: true, color: colors[i % colors.length]});
     }
@@ -1371,30 +1374,33 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     if (isFinal) { if (finalRevealed) return; finalRevealed = true; revivalLocked = false; }
     else if (revealed) return;
     revealed = true; phase = "reveal"; revealAt = performance.now();
+    const rainbowResult = rarity.key === "LEGEND";
     overlay.classList.remove("revival");
     tigerWrap.className = "";
     stage.classList.remove("shake");
     if (!reduced) {
       flashEl.classList.remove("go"); void flashEl.offsetWidth; flashEl.classList.add("go");
-      spawnBurst();
+      spawnBurst(rainbowResult);
       noiseBurst(0.5, 0.5);
       tone(160, 40, 0.5, "sine", 0.55);
       const notes = [523, 659, 784, 1047, 1319];
       const n = 2 + promoStage;
       for (let i = 0; i < n; i++) tone(notes[i], notes[i], 0.4, "triangle", 0.24, 0.08 + i * 0.11);
-      confetti();
+      confetti(rainbowResult);
       if (navigator.vibrate) navigator.vibrate(promoStage >= 2 ? [80, 50, 80, 50, 200] : [60, 40, 120]);
     }
     rarityEl.textContent = rarity.label;
     rarityEl.style.color = rarity.color;
     if (rarity.key === "LEGEND") rarityEl.className = "rarity-rainbow";
     starsEl.textContent = "★".repeat(rarity.stars);
+    starsEl.className = rainbowResult ? "rarity-rainbow" : "";
     nameEl.textContent = winner;
     nameEl.classList.remove("land"); void nameEl.offsetWidth;
     nameEl.style.color = rarity.key === "LEGEND" ? "#fff" : rarity.color;
     if (rarity.key === "LEGEND") nameEl.className = "rarity-rainbow land";
     else nameEl.className = "land";
     titleEl.textContent = "称号：" + rarity.title;
+    titleEl.className = rainbowResult ? "rarity-rainbow" : "";
     if (isFinal) {
       // 連続当選と履歴は最終結果で記録する
       let streak = 1;
@@ -1407,12 +1413,13 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
       if (revivalDone) marks.push("復活！");
       if (streak >= 2) marks.push(streak + "連続！");
       streakEl.textContent = marks.join("　");
+      streakEl.className = rainbowResult ? "rarity-rainbow" : "";
       hintEl.textContent = "タップで閉じる";
       applyResult();
     } else {
       streakEl.textContent = "";
       hintEl.textContent = "タップでスキップ";
-      later(startRevival, 1100); // 結果を見せてから暗転する
+      later(startRevival, 1400); // 結果を見せてから暗転する
     }
   };
   const startRevival = () => {
@@ -1420,12 +1427,13 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
     revivalDone = true;
     revivalLocked = true; // 暗転〜再抽選の間は連打してもスキップしない
     winner = revivalWinner;
-    rarity = RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + 1)]; // 1段階昇格
+    rarity = RARITIES[RARITIES.length - 1]; // 再抽選の結果発表は虹色のLEGEND
     promoStage = RARITIES.indexOf(rarity);
     phase = "revival-dark";
     overlay.classList.add("revival");
     stage.classList.remove("shake");
     rarityEl.textContent = ""; starsEl.textContent = ""; titleEl.textContent = ""; streakEl.textContent = "";
+    rarityEl.className = ""; starsEl.className = ""; titleEl.className = ""; streakEl.className = "";
     hintEl.textContent = "";
     particles.length = 0;
     if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
@@ -1434,7 +1442,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
       // 真っ暗な画面に虎の目だけが光る
       nameEl.className = ""; nameEl.textContent = "";
       tigerWrap.className = "eyes";
-      tone(98, 65, 0.65, "triangle", 0.16); // 低い唸りの前触れ
+      tone(98, 65, 1.15, "triangle", 0.16); // 低い唸りの前触れ
       later(() => {
         if (closed || finalRevealed) return;
         // 虎全体がズームインで迫り、咆哮とともに揺れ・フラッシュ・金の粒子
@@ -1443,35 +1451,36 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
         flashEl.classList.remove("go"); void flashEl.offsetWidth; flashEl.classList.add("go");
         spawnGoldBurst();
         if (navigator.vibrate) navigator.vibrate([200, 40, 200, 40, 320]);
-      }, 700);
+      }, 1250);
       later(() => {
         if (closed || finalRevealed) return;
         tigerWrap.className = "zoom out";
-      }, 1500);
+      }, 2450);
     } else {
       // 画像が読み込めない場合は従来の「……？」演出
       nameEl.className = "revival-q"; nameEl.style.color = "#fff"; nameEl.textContent = "……？";
-      tone(330, 82, 0.8, "sawtooth", 0.14); // 専用の煽り音
-      tone(165, 41, 0.8, "triangle", 0.18, 0.1);
+      tone(330, 82, 1.1, "sawtooth", 0.14); // 専用の煽り音
+      tone(165, 41, 1.1, "triangle", 0.18, 0.1);
     }
-    const shuffleAt = useTiger ? 1750 : 750;
+    const shuffleAt = useTiger ? 3000 : 1200;
     later(() => {
       if (closed || finalRevealed) return;
       tigerWrap.className = "";
       phase = "revival-shuffle";
       nameEl.className = "";
       rarityEl.textContent = "再抽選！";
+      rarityEl.className = "rarity-rainbow";
       rarityEl.style.color = rarity.color;
       shuffleGap = 55;
-      tone(220, 1200, 0.85, "sawtooth", 0.10);
+      tone(220, 1200, 1.0, "sawtooth", 0.10);
     }, shuffleAt);
     later(() => {
       if (closed || finalRevealed) return;
       phase = "revival-silence";
       nameEl.textContent = ""; rarityEl.textContent = "";
       particles.length = 0;
-    }, shuffleAt + 850);
-    later(() => { if (!closed) reveal(true); }, shuffleAt + 1030);
+    }, shuffleAt + 1050);
+    later(() => { if (!closed) reveal(true); }, shuffleAt + 1280);
   };
   const skipToFinal = () => {
     revivalTimers.forEach(clearTimeout); revivalTimers.length = 0;
@@ -1479,7 +1488,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
       // スキップ時は演出を飛ばして最終結果をそのまま出す
       revivalDone = true;
       winner = revivalWinner;
-      rarity = RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + 1)];
+      rarity = RARITIES[RARITIES.length - 1]; // スキップ時も再抽選結果は虹色のLEGEND
       promoStage = RARITIES.indexOf(rarity);
     }
     reveal(true);
@@ -1548,8 +1557,10 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(now / 2400);
-      ctx.fillStyle = rarity.color + "22";
       for (let i = 0; i < 12; i++) {
+        ctx.fillStyle = rarity.key === "LEGEND"
+          ? `hsla(${(i * 30 + now / 18) % 360}, 100%, 65%, .20)`
+          : rarity.color + "22";
         ctx.rotate(Math.PI / 6);
         ctx.beginPath(); ctx.moveTo(0, 0);
         ctx.lineTo(Math.max(innerWidth, innerHeight), -26);
@@ -1560,7 +1571,7 @@ function spinRoulette(pool, resultEl, goBtn, skipBtn, colorFor, kind) {
       if (rt >= 0 && rt < 0.9) {
         ctx.beginPath();
         ctx.arc(cx, cy, 30 + rt * Math.max(innerWidth, innerHeight) * 0.75, 0, Math.PI * 2);
-        ctx.strokeStyle = rarity.color;
+        ctx.strokeStyle = rarity.key === "LEGEND" ? `hsl(${(now / 4) % 360}, 100%, 68%)` : rarity.color;
         ctx.globalAlpha = Math.max(0, 0.85 - rt);
         ctx.lineWidth = 5;
         ctx.stroke();
