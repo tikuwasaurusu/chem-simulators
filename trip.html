@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>たびポン｜旅行の割り勘・ルーレット・投票</title>
+<meta name="description" content="たびポン。旅行や飲み会の割り勘・精算を自動計算。誰が誰にいくら払えばいいか一目で分かる。ルーレット・匿名投票・チーム分け・順番決め・サイコロも入り。登録不要、入力は端末内だけ。">
+<meta property="og:title" content="たびポン｜旅行の割り勘・ルーレット・投票">
+<meta property="og:description" content="たびポン。旅行の支出を入れると精算が自動で出る。ルーレット・匿名投票・チーム分け・順番決めも。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tikuwasaurusu.github.io/chem-simulators/trip.html">
+<style>
+  :root{--bg:#fff8ec;--card:#ffffff;--text:#3d2c1e;--muted:#8a7460;--accent:#f59e0b;--accent2:#0ea5a4;--pink:#f472b6;--border:#f0dfc8;--soft:#fff1d6}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);line-height:1.55;padding-bottom:84px}
+  main{max-width:640px;margin:0 auto;padding:14px 14px 8px}
+  header{display:flex;align-items:center;gap:10px;margin:4px 0 2px}
+  header img{width:44px;height:44px;object-fit:contain}
+  h1{font-size:1.35rem;margin:0}
+  .sub{color:var(--muted);margin:2px 0 14px;font-size:.92rem}
+  .card{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(180,120,40,.07)}
+  .card h2{font-size:1.05rem;margin:0 0 10px}
+  .row{display:flex;gap:8px;align-items:center}
+  .row.wrap{flex-wrap:wrap}
+  input[type=text],input[type=number],select{font-size:16px;padding:12px;border:1.5px solid var(--border);border-radius:12px;background:#fffdf8;color:var(--text);min-height:48px}
+  input[type=text]{flex:1;min-width:0}
+  button{font-size:1rem;font-weight:700;border:none;border-radius:999px;padding:12px 20px;min-height:48px;cursor:pointer;background:var(--accent);color:#fff;box-shadow:0 3px 0 #d97706}
+  button:active{transform:translateY(2px);box-shadow:0 1px 0 #d97706}
+  button.teal{background:var(--accent2);box-shadow:0 3px 0 #0b7c7b}
+  button.ghost{background:var(--soft);color:var(--text);box-shadow:none;border:1.5px solid var(--border)}
+  button.small{padding:6px 14px;min-height:40px;font-size:.9rem}
+  button:disabled{opacity:.45}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1.5px solid var(--border);border-radius:999px;padding:7px 8px 7px 14px;font-weight:700}
+  .chip button{background:none;box-shadow:none;color:var(--muted);padding:2px 8px;min-height:32px;font-size:1rem}
+  .hint{color:var(--muted);font-size:.85rem;margin:8px 0 0}
+  label.f{display:block;font-size:.85rem;font-weight:700;color:var(--muted);margin:12px 0 4px}
+  label.f:first-of-type{margin-top:0}
+  .full{width:100%}
+  .targets{display:flex;flex-wrap:wrap;gap:8px}
+  .targets label{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1.5px solid var(--border);border-radius:999px;padding:10px 14px;font-weight:700;cursor:pointer;min-height:44px}
+  .targets input{width:20px;height:20px;accent-color:var(--accent)}
+  .exp{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--border)}
+  .exp:last-child{border-bottom:none}
+  .exp .what{flex:1;min-width:0}
+  .exp .what b{display:block}
+  .exp .what span{color:var(--muted);font-size:.82rem}
+  .exp .amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .exp button{background:none;box-shadow:none;color:var(--muted);padding:6px 10px;min-height:40px}
+  .total{font-size:1.15rem;font-weight:800;text-align:center;margin:6px 0}
+  .total small{display:block;color:var(--muted);font-size:.85rem;font-weight:400}
+  .settle{font-size:1.08rem;font-weight:700;background:var(--soft);border-radius:14px;padding:12px 14px;margin:8px 0}
+  .settle .arrow{color:var(--accent2)}
+  .big-result{font-size:2.2rem;font-weight:900;text-align:center;padding:26px 8px;min-height:118px;display:flex;align-items:center;justify-content:center;word-break:break-all}
+  .big-result.spin{color:var(--muted)}
+  .team{background:var(--soft);border-radius:14px;padding:12px 14px;margin:8px 0}
+  .team b{color:#b45309}
+  ol.order{font-size:1.15rem;font-weight:700;line-height:1.9;margin:8px 0;padding-left:1.6em}
+  .dice-face{font-size:6rem;text-align:center;line-height:1.2;min-height:130px}
+  .stepper{display:flex;align-items:center;gap:14px;justify-content:center;margin:10px 0}
+  .stepper button{width:56px;height:56px;border-radius:50%;font-size:1.5rem;padding:0}
+  .stepper .n{font-size:2rem;font-weight:900;min-width:90px;text-align:center}
+  .stepper .n small{display:block;font-size:.8rem;color:var(--muted);font-weight:400}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fffdf8;border-top:1.5px solid var(--border);display:flex;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+  nav.tabs button{flex:1;background:none;box-shadow:none;color:var(--muted);border-radius:0;padding:8px 2px 10px;font-size:.78rem;min-height:60px}
+  nav.tabs button .ic{display:block;font-size:1.35rem;line-height:1.2}
+  nav.tabs button.on{color:#b45309;background:var(--soft)}
+  section.panel{display:none}
+  section.panel.on{display:block}
+  footer{color:var(--muted);font-size:.82rem;text-align:center;padding:18px 8px 6px}
+  footer a{color:var(--muted)}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#3d2c1e;color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;white-space:nowrap}
+  .toast.show{opacity:1}
+  .undo-bar{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#3d2c1e;color:#fff;padding:8px 8px 8px 18px;border-radius:999px;font-weight:700;display:none;align-items:center;gap:10px;z-index:21;box-shadow:0 4px 16px rgba(0,0,0,.25);white-space:nowrap}
+  .undo-bar.show{display:flex}
+  .undo-bar button{background:var(--accent);box-shadow:none;padding:8px 16px;min-height:40px}
+  .vote-opt{display:block;width:100%;margin:8px 0;text-align:left;background:var(--soft);color:var(--text);box-shadow:none;border:1.5px solid var(--border)}
+  .bar-row{margin:10px 0}
+  .bar-row .bar-label{display:flex;justify-content:space-between;font-weight:700}
+  .bar-track{height:16px;background:var(--soft);border-radius:999px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--accent2);border-radius:999px;transition:width .4s}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+  .confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="data:image/png;base64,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" alt="" width="44" alt="ムダヅ貝"><h1>たびポン</h1></header>
+  <p class="sub">支出を入れると精算が自動で出ます。奢り決めのルーレットやチーム分けも。登録不要、入力はこの端末の中だけ。</p>
+
+  <div class="card">
+    <h2>メンバー</h2>
+    <div class="row wrap" id="member-chips"></div>
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="member-name" placeholder="名前（例: たろう）" maxlength="12" autocomplete="off">
+      <button id="member-add">追加</button>
+    </div>
+    <p class="hint" id="member-hint">まず旅行のメンバーを入れてください。全機能で共通です。</p>
+  </div>
+
+  <section class="panel on" id="panel-money">
+    <div class="card">
+      <h2>支出を追加</h2>
+      <label class="f" for="exp-what">内容</label>
+      <input type="text" id="exp-what" class="full" placeholder="例: 夕ごはん、ホテル、ガソリン" maxlength="30" autocomplete="off">
+      <label class="f" for="exp-amt">金額（円）</label>
+      <input type="number" id="exp-amt" class="full" placeholder="例: 12000" inputmode="numeric" min="1">
+      <label class="f" for="exp-payer">払った人</label>
+      <select id="exp-payer" class="full"></select>
+      <label class="f">割り勘する人</label>
+      <div class="targets" id="exp-targets"></div>
+      <button id="exp-add" class="full" style="margin-top:16px">この支出を追加</button>
+    </div>
+    <div class="card" id="exp-list-card" hidden>
+      <h2>支出一覧</h2>
+      <div id="exp-list"></div>
+      <div class="total" id="exp-total"></div>
+    </div>
+    <div class="card" id="settle-card" hidden>
+      <h2>精算</h2>
+      <div id="settle-list"></div>
+      <button id="settle-share" class="full" style="margin-top:10px">結果を共有する</button>
+      <button id="settle-copy" class="teal full" style="margin-top:8px">結果をコピー（LINEに貼れる）</button>
+      <button id="exp-clear" class="ghost full" style="margin-top:8px">支出を全部消す</button>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-roulette">
+    <div class="card">
+      <h2>ルーレット</h2>
+      <p class="hint" style="margin-top:0">奢り・運転・部屋割りなど、一人をランダムで選びます。外したい人はチェックを外してください。</p>
+      <div class="targets" id="roulette-targets" style="margin-top:10px"></div>
+      <div class="big-result" id="roulette-result">？</div>
+      <button id="roulette-go" class="full">回す</button>
+      <button id="roulette-skip" class="ghost full" style="margin-top:8px" hidden>スキップ</button>
+    </div>
+    <div class="card">
+      <h2>選択肢ルーレット</h2>
+      <p class="hint" style="margin-top:0">お店・観光先など、自由な選択肢から抽選します。</p>
+      <div class="row wrap" id="choice-chips" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="choice-name" placeholder="選択肢（例: ラーメン屋）" maxlength="30" autocomplete="off">
+        <button id="choice-add">追加</button>
+      </div>
+      <div class="big-result" id="choice-result">？</div>
+      <button id="choice-go" class="full">回す</button>
+      <button id="choice-skip" class="ghost full" style="margin-top:8px" hidden>スキップ</button>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-vote">
+    <div class="card">
+      <h2>匿名投票・多数決</h2>
+      <p class="hint" style="margin-top:0">選択肢を作って、一人ずつ順番にタップ投票。途中の票数は見えません。</p>
+      <div class="row wrap" id="vote-chips" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="vote-name" placeholder="選択肢（例: 海、山）" maxlength="30" autocomplete="off">
+        <button id="vote-add">追加</button>
+      </div>
+      <label class="f">投票する人数</label>
+      <div class="stepper">
+        <button id="vote-minus" aria-label="人数を減らす">−</button>
+        <div class="n"><span id="vote-count">3</span><small>人で投票</small></div>
+        <button id="vote-plus" aria-label="人数を増やす">＋</button>
+      </div>
+      <button id="vote-start" class="full">投票をはじめる</button>
+      <div id="vote-area" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-team">
+    <div class="card">
+      <h2>チーム分け</h2>
+      <div class="stepper">
+        <button id="team-minus" aria-label="組数を減らす">−</button>
+        <div class="n"><span id="team-count">2</span><small>組に分ける</small></div>
+        <button id="team-plus" aria-label="組数を増やす">＋</button>
+      </div>
+      <button id="team-go" class="full">ランダムに分ける</button>
+      <div id="team-result" style="margin-top:8px"></div>
+      <button id="team-copy" class="teal full" style="margin-top:10px" hidden>結果をコピー</button>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-order">
+    <div class="card">
+      <h2>順番決め</h2>
+      <button id="order-go" class="full">シャッフルする</button>
+      <ol class="order" id="order-result"></ol>
+      <button id="order-copy" class="teal full" hidden>結果をコピー</button>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-dice">
+    <div class="card">
+      <h2>サイコロ・コイン</h2>
+      <div class="dice-face" id="dice-face">🎲</div>
+      <div class="row">
+        <button id="dice-go" class="full">サイコロを振る</button>
+        <button id="coin-go" class="teal full">コインを投げる</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    たびポン｜入力は端末内のみで保存されます<br>
+    <a href="./tools.html">化学計算ツール集</a>・<a href="./">化学シミュレーター集</a>
+  </footer>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-panel="money" class="on"><span class="ic">💰</span>割り勘</button>
+  <button data-panel="roulette"><span class="ic">🎯</span>ルーレット</button>
+  <button data-panel="vote"><span class="ic">🗳️</span>投票</button>
+  <button data-panel="team"><span class="ic">👥</span>チーム分け</button>
+  <button data-panel="order"><span class="ic">🔀</span>順番</button>
+  <button data-panel="dice"><span class="ic">🎲</span>サイコロ</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="undo-bar" id="undo-bar"><span id="undo-msg"></span><button id="undo-btn">元に戻す</button></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const yen = n => n.toLocaleString("ja-JP") + "円";
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---- 状態 ---- */
+let members = [];
+let expenses = [];
+try {
+  members = JSON.parse(localStorage.getItem("trip-members") || "[]");
+  expenses = JSON.parse(localStorage.getItem("trip-expenses") || "[]");
+} catch (e) { members = []; expenses = []; }
+function save() {
+  try {
+    localStorage.setItem("trip-members", JSON.stringify(members));
+    localStorage.setItem("trip-expenses", JSON.stringify(expenses));
+  } catch (e) {}
+}
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+let undoTimer = null;
+function offerUndo(msg, restore) {
+  const bar = $("undo-bar");
+  $("undo-msg").textContent = msg;
+  bar.classList.add("show");
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => bar.classList.remove("show"), 6000);
+  $("undo-btn").onclick = () => {
+    clearTimeout(undoTimer);
+    bar.classList.remove("show");
+    restore();
+    toast("元に戻しました");
+  };
+}
+function copyText(text) {
+  const done = () => toast("コピーしました");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) { toast("コピーできませんでした"); }
+  ta.remove();
+}
+function shuffle(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
+/* ---- 精算計算（純粋関数） ---- */
+function computeBalances(members, expenses) {
+  const bal = {};
+  members.forEach(m => bal[m] = 0);
+  expenses.forEach(e => {
+    if (!(e.payer in bal)) bal[e.payer] = 0;
+    bal[e.payer] += e.amount;
+    const base = Math.floor(e.amount / e.targets.length);
+    let rem = e.amount - base * e.targets.length;
+    e.targets.forEach(t => {
+      if (!(t in bal)) bal[t] = 0;
+      bal[t] -= base + (rem > 0 ? 1 : 0);
+      if (rem > 0) rem--;
+    });
+  });
+  return bal;
+}
+function greedyTransfers(entries) {
+  const debtors = entries.filter(e => e.amt < 0).map(e => ({name: e.name, amt: -e.amt})).sort((a, b) => b.amt - a.amt);
+  const creditors = entries.filter(e => e.amt > 0).map(e => ({name: e.name, amt: e.amt})).sort((a, b) => b.amt - a.amt);
+  const transfers = [];
+  let i = 0, j = 0;
+  while (i < debtors.length && j < creditors.length) {
+    const pay = Math.min(debtors[i].amt, creditors[j].amt);
+    if (pay > 0) transfers.push({from: debtors[i].name, to: creditors[j].name, amount: pay});
+    debtors[i].amt -= pay; creditors[j].amt -= pay;
+    if (debtors[i].amt === 0) i++;
+    if (creditors[j].amt === 0) j++;
+  }
+  return transfers;
+}
+function settleTransfers(bal) {
+  const entries = Object.keys(bal).filter(n => bal[n] !== 0).map(n => ({name: n, amt: bal[n]}));
+  if (!entries.length) return [];
+  if (entries.length > 15) return greedyTransfers(entries);
+  // 残高合計が0になるグループへ分割し、グループ数を最大化（送金回数=人数-グループ数で最小）
+  const n = entries.length, size = 1 << n;
+  const sum = new Array(size).fill(0);
+  for (let mask = 1; mask < size; mask++) {
+    const b = mask & -mask, i = Math.log2(b);
+    sum[mask] = sum[mask ^ b] + entries[i].amt;
+  }
+  const dp = new Array(size).fill(-Infinity), choice = new Array(size).fill(0);
+  dp[0] = 0;
+  for (let mask = 1; mask < size; mask++) {
+    const first = mask & -mask;
+    // first を含む部分集合だけ列挙
+    for (let sub = mask; sub; sub = (sub - 1) & mask) {
+      if (!(sub & first) || sum[sub] !== 0) continue;
+      const rest = mask ^ sub;
+      if (dp[rest] + 1 > dp[mask]) { dp[mask] = dp[rest] + 1; choice[mask] = sub; }
+    }
+  }
+  let mask = size - 1;
+  if (!isFinite(dp[mask])) return greedyTransfers(entries);
+  const transfers = [];
+  while (mask) {
+    const sub = choice[mask];
+    const group = entries.filter((_, i) => sub & (1 << i));
+    transfers.push(...greedyTransfers(group));
+    mask ^= sub;
+  }
+  return transfers;
+}
+function splitTeams(members, groupCount) {
+  const shuffled = shuffle(members);
+  const teams = Array.from({length: groupCount}, () => []);
+  shuffled.forEach((m, i) => teams[i % groupCount].push(m));
+  return teams;
+}
+
+/* ---- メンバー ---- */
+function renderMembers() {
+  $("member-chips").innerHTML = members.length
+    ? members.map(m => `<span class="chip">${esc(m)}<button data-del="${esc(m)}" aria-label="${esc(m)}を削除">×</button></span>`).join("")
+    : "";
+  $("member-hint").textContent = members.length
+    ? members.length + "人。全機能で共通です。"
+    : "まず旅行のメンバーを入れてください。全機能で共通です。";
+  $("exp-payer").innerHTML = members.map(m => `<option>${esc(m)}</option>`).join("");
+  const prevChecked = id => {
+    const boxes = [...$(id).querySelectorAll("input")];
+    return boxes.length ? new Set(boxes.filter(c => c.checked).map(c => c.value)) : null;
+  };
+  const mkTargets = prev => members.map(m =>
+    `<label><input type="checkbox" value="${esc(m)}"${!prev || prev.has(m) || !prev.known.has(m) ? " checked" : ""}>${esc(m)}</label>`).join("");
+  const prevExp = prevChecked("exp-targets"), prevRou = prevChecked("roulette-targets");
+  if (prevExp) prevExp.known = new Set([...$("exp-targets").querySelectorAll("input")].map(c => c.value));
+  if (prevRou) prevRou.known = new Set([...$("roulette-targets").querySelectorAll("input")].map(c => c.value));
+  $("exp-targets").innerHTML = mkTargets(prevExp);
+  $("roulette-targets").innerHTML = mkTargets(prevRou);
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const name = b.dataset.del;
+    if (expenses.some(e => e.payer === name || e.targets.includes(name))) {
+      toast(name + "は支出に入っているので消せません");
+      return;
+    }
+    const idx = members.indexOf(name);
+    members = members.filter(m => m !== name);
+    save(); renderMembers(); renderExpenses();
+    offerUndo(name + "を削除しました", () => {
+      members.splice(Math.min(idx, members.length), 0, name);
+      save(); renderMembers(); renderExpenses();
+    });
+  });
+  clampTeamCount();
+}
+function addMember() {
+  const name = $("member-name").value.trim();
+  if (!name) return;
+  if (members.includes(name)) { toast("同じ名前がいます"); return; }
+  members.push(name);
+  $("member-name").value = "";
+  save(); renderMembers();
+}
+$("member-add").onclick = addMember;
+$("member-name").addEventListener("keydown", e => { if (e.key === "Enter") addMember(); });
+
+/* ---- 割り勘 ---- */
+function renderExpenses() {
+  const has = expenses.length > 0;
+  $("exp-list-card").hidden = !has;
+  $("settle-card").hidden = !has;
+  if (!has) return;
+  $("exp-list").innerHTML = expenses.map((e, i) =>
+    `<div class="exp"><div class="what"><b>${esc(e.what)}</b>` +
+    `<span>${esc(e.payer)}が払った／${e.targets.map(esc).join("・")}で割り勘</span></div>` +
+    `<div class="amt">${yen(e.amount)}</div>` +
+    `<button data-exp-del="${i}" aria-label="削除">×</button></div>`).join("");
+  document.querySelectorAll("[data-exp-del]").forEach(b => b.onclick = () => {
+    const idx = Number(b.dataset.expDel);
+    const removed = expenses.splice(idx, 1)[0];
+    save(); renderExpenses();
+    offerUndo("支出を削除しました", () => {
+      expenses.splice(Math.min(idx, expenses.length), 0, removed);
+      save(); renderExpenses();
+    });
+  });
+  const total = expenses.reduce((s, e) => s + e.amount, 0);
+  $("exp-total").innerHTML = `合計 ${yen(total)}` +
+    (members.length ? `<small>全員で割ると1人あたり約${yen(Math.round(total / members.length))}</small>` : "");
+  const transfers = settleTransfers(computeBalances(members, expenses));
+  $("settle-list").innerHTML = transfers.length
+    ? transfers.map(t =>
+        `<div class="settle">${esc(t.from)} <span class="arrow">→</span> ${esc(t.to)}　${yen(t.amount)}</div>`).join("")
+    : `<div class="settle">精算なし（ちょうど割り切れています）</div>`;
+}
+$("exp-add").onclick = () => {
+  const what = $("exp-what").value.trim() || "支出";
+  const amount = Math.round(Number($("exp-amt").value));
+  const payer = $("exp-payer").value;
+  const targets = [...$("exp-targets").querySelectorAll("input:checked")].map(c => c.value);
+  if (!members.length) { toast("まずメンバーを入れてください"); return; }
+  if (!amount || amount <= 0) { toast("金額を入れてください"); return; }
+  if (!targets.length) { toast("割り勘する人を選んでください"); return; }
+  expenses.push({what, amount, payer, targets});
+  $("exp-what").value = ""; $("exp-amt").value = "";
+  save(); renderExpenses();
+  toast("追加しました");
+};
+function settleText() {
+  const total = expenses.reduce((s, e) => s + e.amount, 0);
+  const transfers = settleTransfers(computeBalances(members, expenses));
+  const lines = ["【たびポン 旅行の精算】", "合計 " + yen(total), ""];
+  expenses.forEach(e => lines.push(`・${e.what} ${yen(e.amount)}（${e.payer}）`));
+  lines.push("", "精算:");
+  if (transfers.length) transfers.forEach(t => lines.push(`${t.from} → ${t.to}　${yen(t.amount)}`));
+  else lines.push("精算なし");
+  return lines.join("\n");
+}
+$("settle-copy").onclick = () => copyText(settleText());
+$("settle-share").onclick = async () => {
+  const text = settleText();
+  if (navigator.share) {
+    try { await navigator.share({title: "たびポン 精算結果", text}); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  copyText(text);
+};
+$("exp-clear").onclick = () => {
+  const backup = expenses;
+  expenses = []; save(); renderExpenses();
+  offerUndo("支出を全部消しました", () => {
+    expenses = backup; save(); renderExpenses();
+  });
+};
+
+/* ---- ルーレット ---- */
+function confetti() {
+  const box = document.createElement("div");
+  box.className = "confetti";
+  const colors = ["#f59e0b", "#0ea5a4", "#f472b6", "#facc15", "#38bdf8"];
+  for (let i = 0; i < 70; i++) {
+    const piece = document.createElement("i");
+    piece.style.left = Math.random() * 100 + "vw";
+    piece.style.background = colors[i % colors.length];
+    piece.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
+    piece.style.animationDelay = (Math.random() * 0.3) + "s";
+    box.appendChild(piece);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 3600);
+}
+function spinRoulette(pool, resultEl, goBtn, skipBtn) {
+  const winner = pool[Math.floor(Math.random() * pool.length)];
+  goBtn.disabled = true;
+  skipBtn.hidden = false;
+  resultEl.classList.add("spin");
+  let delay = 55, elapsed = 0, timer = null, done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    resultEl.textContent = winner;
+    resultEl.classList.remove("spin");
+    goBtn.disabled = false;
+    skipBtn.hidden = true;
+    if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+    if (Math.random() < 0.12) confetti();
+  };
+  skipBtn.onclick = finish;
+  const tick = () => {
+    resultEl.textContent = pool[Math.floor(Math.random() * pool.length)];
+    elapsed += delay;
+    delay *= 1.16; // 減速
+    if (elapsed < 2400) timer = setTimeout(tick, delay);
+    else finish();
+  };
+  tick();
+}
+$("roulette-go").onclick = () => {
+  const pool = [...$("roulette-targets").querySelectorAll("input:checked")].map(c => c.value);
+  if (!pool.length) { toast("メンバーを選んでください"); return; }
+  spinRoulette(pool, $("roulette-result"), $("roulette-go"), $("roulette-skip"));
+};
+
+/* ---- 選択肢ルーレット ---- */
+let choices = [];
+try { choices = JSON.parse(localStorage.getItem("tabipon-choices") || "[]"); } catch (e) { choices = []; }
+function saveChoices() { try { localStorage.setItem("tabipon-choices", JSON.stringify(choices)); } catch (e) {} }
+function renderChoices() {
+  $("choice-chips").innerHTML = choices.map(c =>
+    `<span class="chip">${esc(c)}<button data-choice-del="${esc(c)}" aria-label="${esc(c)}を削除">×</button></span>`).join("");
+  document.querySelectorAll("[data-choice-del]").forEach(b => b.onclick = () => {
+    const idx = choices.indexOf(b.dataset.choiceDel);
+    const removed = choices.splice(idx, 1)[0];
+    saveChoices(); renderChoices();
+    offerUndo("選択肢を削除しました", () => {
+      choices.splice(Math.min(idx, choices.length), 0, removed);
+      saveChoices(); renderChoices();
+    });
+  });
+}
+function addChoice() {
+  const name = $("choice-name").value.trim();
+  if (!name) return;
+  if (choices.includes(name)) { toast("同じ選択肢があります"); return; }
+  choices.push(name);
+  $("choice-name").value = "";
+  saveChoices(); renderChoices();
+}
+$("choice-add").onclick = addChoice;
+$("choice-name").addEventListener("keydown", e => { if (e.key === "Enter") addChoice(); });
+$("choice-go").onclick = () => {
+  if (choices.length < 2) { toast("選択肢を2つ以上入れてください"); return; }
+  spinRoulette(choices, $("choice-result"), $("choice-go"), $("choice-skip"));
+};
+renderChoices();
+
+/* ---- 匿名投票 ---- */
+let voteOptions = [], votePeople = 3, voteState = null;
+try { voteOptions = JSON.parse(localStorage.getItem("tabipon-vote-options") || "[]"); } catch (e) { voteOptions = []; }
+function saveVoteOptions() { try { localStorage.setItem("tabipon-vote-options", JSON.stringify(voteOptions)); } catch (e) {} }
+function renderVoteOptions() {
+  $("vote-chips").innerHTML = voteOptions.map(c =>
+    `<span class="chip">${esc(c)}<button data-vote-del="${esc(c)}" aria-label="${esc(c)}を削除">×</button></span>`).join("");
+  document.querySelectorAll("[data-vote-del]").forEach(b => b.onclick = () => {
+    voteOptions = voteOptions.filter(c => c !== b.dataset.voteDel);
+    saveVoteOptions(); renderVoteOptions();
+  });
+}
+function addVoteOption() {
+  const name = $("vote-name").value.trim();
+  if (!name) return;
+  if (voteOptions.includes(name)) { toast("同じ選択肢があります"); return; }
+  voteOptions.push(name);
+  $("vote-name").value = "";
+  saveVoteOptions(); renderVoteOptions();
+}
+$("vote-add").onclick = addVoteOption;
+$("vote-name").addEventListener("keydown", e => { if (e.key === "Enter") addVoteOption(); });
+$("vote-minus").onclick = () => { votePeople = Math.max(1, votePeople - 1); $("vote-count").textContent = votePeople; };
+$("vote-plus").onclick = () => { votePeople = Math.min(99, votePeople + 1); $("vote-count").textContent = votePeople; };
+function renderVoteStep() {
+  const area = $("vote-area");
+  if (!voteState) { area.innerHTML = ""; return; }
+  if (voteState.done) {
+    const max = Math.max(...voteState.counts);
+    const winners = voteOptions.filter((_, i) => voteState.counts[i] === max);
+    area.innerHTML = `<div class="total">${winners.length > 1 ? "同点: " : "決定: "}${winners.map(esc).join("・")}</div>` +
+      voteOptions.map((c, i) => {
+        const pct = votePeople ? Math.round(voteState.counts[i] / votePeople * 100) : 0;
+        return `<div class="bar-row"><div class="bar-label"><span>${esc(c)}</span><span>${voteState.counts[i]}票（${pct}%）</span></div>` +
+          `<div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+      }).join("") +
+      `<button id="vote-again" class="ghost full" style="margin-top:10px">もう一度投票する</button>`;
+    $("vote-again").onclick = () => { voteState = null; renderVoteStep(); };
+    if (navigator.vibrate) navigator.vibrate(80);
+    return;
+  }
+  area.innerHTML = `<div class="total">${voteState.turn + 1}人目<small>スマホを渡して、選んでタップ（票数は見えません）</small></div>` +
+    voteOptions.map((c, i) => `<button class="vote-opt" data-vote-pick="${i}">${esc(c)}</button>`).join("");
+  area.querySelectorAll("[data-vote-pick]").forEach(b => b.onclick = () => {
+    voteState.counts[Number(b.dataset.votePick)]++;
+    voteState.turn++;
+    if (voteState.turn >= votePeople) voteState.done = true;
+    renderVoteStep();
+  });
+}
+$("vote-start").onclick = () => {
+  if (voteOptions.length < 2) { toast("選択肢を2つ以上入れてください"); return; }
+  voteState = {counts: voteOptions.map(() => 0), turn: 0, done: false};
+  renderVoteStep();
+};
+renderVoteOptions();
+
+/* ---- チーム分け ---- */
+let teamCount = 2, lastTeams = null;
+function clampTeamCount() {
+  const max = Math.max(1, members.length);
+  teamCount = Math.min(Math.max(1, teamCount), max);
+  $("team-count").textContent = teamCount;
+}
+$("team-minus").onclick = () => { teamCount--; clampTeamCount(); };
+$("team-plus").onclick = () => { teamCount++; clampTeamCount(); };
+$("team-go").onclick = () => {
+  if (members.length < 2) { toast("メンバーを2人以上入れてください"); return; }
+  clampTeamCount();
+  lastTeams = splitTeams(members, teamCount);
+  $("team-result").innerHTML = lastTeams.map((t, i) =>
+    `<div class="team"><b>${i + 1}組</b>（${t.length}人）: ${t.map(esc).join("、")}</div>`).join("");
+  $("team-copy").hidden = false;
+};
+$("team-copy").onclick = () => {
+  if (!lastTeams) return;
+  copyText("【チーム分け】\n" + lastTeams.map((t, i) => `${i + 1}組: ${t.join("、")}`).join("\n"));
+};
+
+/* ---- 順番決め ---- */
+let lastOrder = null;
+$("order-go").onclick = () => {
+  if (!members.length) { toast("メンバーを入れてください"); return; }
+  lastOrder = shuffle(members);
+  $("order-result").innerHTML = lastOrder.map(m => `<li>${esc(m)}</li>`).join("");
+  $("order-copy").hidden = false;
+};
+$("order-copy").onclick = () => {
+  if (!lastOrder) return;
+  copyText("【順番】\n" + lastOrder.map((m, i) => `${i + 1}. ${m}`).join("\n"));
+};
+
+/* ---- サイコロ・コイン ---- */
+const DICE = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+function animateFace(finalText, faces) {
+  const el = $("dice-face");
+  let n = 0;
+  const iv = setInterval(() => {
+    el.textContent = faces[Math.floor(Math.random() * faces.length)];
+    if (++n > 10) { clearInterval(iv); el.textContent = finalText; }
+  }, 70);
+}
+$("dice-go").onclick = () => {
+  const v = 1 + Math.floor(Math.random() * 6);
+  animateFace(DICE[v - 1] + " " + v, DICE);
+};
+$("coin-go").onclick = () => {
+  const heads = Math.random() < 0.5;
+  animateFace(heads ? "表" : "裏", ["表", "裏"]);
+};
+
+/* ---- タブ ---- */
+$("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
+  $("tabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section.panel").forEach(p =>
+    p.classList.toggle("on", p.id === "panel-" + b.dataset.panel));
+  window.scrollTo({top: 0});
+});
+
+renderMembers();
+renderExpenses();
+</script>
+</body>
+</html>
